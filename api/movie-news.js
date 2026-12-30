@@ -24,23 +24,23 @@ function tag(block, names) {
   return "";
 }
 function cleanText(html = "") {
-  return decode(html.replace(/<script[\\s\\S]*?<\\/script>/gi, " ").replace(/<style[\\s\\S]*?<\\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ")).trim();
+  return decode(html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim();
 }
 function parseItems(xml, source) {
-  const blocks = [...xml.matchAll(/<(item|entry)\\b[^>]*>([\\s\\S]*?)<\\/\\1>/gi)].map(m => m[2]);
+  const blocks = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => m[2]);
   return blocks.map(block => {
     const title = cleanText(tag(block, ["title"]));
     let link = tag(block, ["link", "guid"]);
     if (!link) {
-      const href = block.match(/<link\\b[^>]*href=["']([^"']+)["']/i);
+      const href = block.match(/<link\b[^>]*href=["']([^"']+)["']/i);
       if (href) link = href[1];
     }
     const description = tag(block, ["description", "summary", "content:encoded", "content"]);
-    const image = (block.match(/<(?:media:)?(?:content|thumbnail|enclosure)\\b[^>]*(?:url|href)=["']([^"']+)["']/i) || [])[1]
-      || (description.match(/<img\\b[^>]*src=["']([^"']+)["']/i) || [])[1] || "";
+    const image = (block.match(/<(?:media:)?(?:content|thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["']/i) || [])[1]
+      || (description.match(/<img\b[^>]*src=["']([^"']+)["']/i) || [])[1] || "";
     const date = tag(block, ["pubDate", "published", "updated", "dc:date"]);
     const excerpt = cleanText(description).slice(0, 300);
-    if (!title || !/^https?:\\/\\//i.test(link)) return null;
+    if (!title || !/^https?:\/\//i.test(link)) return null;
     return { title, link, source, date: date || null, excerpt, image };
   }).filter(Boolean);
 }
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
   });
   const seen = new Set();
   const unique = articles.filter(article => {
-    const key = article.link.replace(/#.*$/, "").replace(/\\/$/, "").toLowerCase();
+    const key = article.link.replace(/#.*$/, "").replace(/\/$/, "").toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key); return true;
   }).sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
