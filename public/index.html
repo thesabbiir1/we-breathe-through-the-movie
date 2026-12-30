@@ -4,19 +4,46 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010"><title>We Breathe Through the Movie</title>
 <style>
-:root{--bg:#101010;--panel:#1a1a1a;--text:#f2f0eb;--muted:#aaa69e;--line:#303030;--gold:#d8b77a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}.wrap{max-width:1320px;margin:auto;padding:0 5%}
-header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{font:20px Georgia}.brand small{display:block;font:9px Arial;letter-spacing:3px;color:var(--muted);margin-top:6px}
-nav{display:flex;gap:22px}nav a{color:var(--muted);text-decoration:none;font-size:12px}nav a:hover{color:var(--gold)}
-.hero{padding:65px 0 45px;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:3px;text-transform:uppercase}
-h1{font:clamp(40px,5vw,66px)/1.04 Georgia;margin:16px 0}.hero p,.muted{color:var(--muted);line-height:1.8;font-size:13px}
-.art{height:280px;background:radial-gradient(ellipse at 60% 35%,#69543a,#302a22 38%,#151515 75%);border:1px solid var(--line);display:flex;align-items:end;padding:22px;color:#ead9b8;font:11px Georgia;letter-spacing:3px}
-.search{display:flex;gap:8px;margin-top:24px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);padding:14px;color:white}.btn{background:var(--gold);border:0;padding:13px 18px;font-weight:bold;cursor:pointer}
-section{padding:28px 0 45px}.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}h2{font:30px Georgia;font-weight:normal;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:17px}.card{cursor:pointer;min-width:0}.poster{aspect-ratio:2/3;background:#242424;border:1px solid var(--line)}.poster img{width:100%;height:100%;object-fit:cover}.card h3{font:15px Georgia;font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:9px 0 5px}.meta{font-size:11px;color:var(--muted)}.gold{color:var(--gold)}.empty{grid-column:1/-1;border:1px dashed var(--line);padding:28px;text-align:center;color:var(--muted);font-size:13px}
-.row{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;font-size:13px;color:var(--muted)}.row strong{color:var(--text);font-weight:normal}
-.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.box{background:#181818;border:1px solid #444;max-width:820px;width:100%;max-height:90vh;overflow:auto;padding:25px;position:relative}.close{position:absolute;right:12px;top:10px;background:#222;color:white;border:1px solid #555;padding:7px 12px;cursor:pointer}.detail{display:grid;grid-template-columns:210px 1fr;gap:25px}.detail img{width:100%}.detail h2{font-size:34px}.detail p{color:#bbb;line-height:1.8;font-size:13px}.detail input,.detail textarea{display:block;width:100%;background:#222;color:white;border:1px solid #444;padding:11px;margin:8px 0 14px}.detail textarea{min-height:80px}.label{font-size:10px;color:var(--muted);letter-spacing:1px}
-footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font:12px Georgia}
-@media(max-width:850px){.grid{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1fr}.art{height:190px}}@media(max-width:560px){.wrap{padding:0 18px}nav{display:none}.hero{padding:42px 0 25px}.grid{grid-template-columns:repeat(2,1fr)}.head{display:block}.detail{grid-template-columns:105px 1fr;gap:14px;padding-top:20px}.detail h2{font-size:24px}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap');
+:root{--bg:#0c0d0d;--panel:#131515;--text:#e9e7e1;--muted:#92938d;--line:#292c29;--gold:#c5a878;--gold-soft:#a68c63}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");z-index:5}
+.wrap{max-width:1440px;margin:auto;padding:0 6.2%}
+header{height:86px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:relative}
+.brand{font:500 19px 'Playfair Display',serif;letter-spacing:.1px}.brand small{display:block;font:9px 'DM Sans',sans-serif;letter-spacing:3px;color:var(--muted);margin-top:7px}
+nav{display:flex;gap:34px}nav a{color:var(--muted);text-decoration:none;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;transition:color .2s}nav a:hover{color:var(--gold)}
+.hero{padding:104px 0 92px;display:grid;grid-template-columns:1.05fr .95fr;gap:8%;align-items:center;min-height:490px}
+.eyebrow{color:var(--gold);font-size:9px;letter-spacing:3px;text-transform:uppercase}
+h1{font:400 clamp(48px,6vw,82px)/1.06 'Playfair Display',serif;letter-spacing:-1.8px;margin:22px 0 18px}
+.hero p,.muted{color:var(--muted);line-height:1.9;font-size:13px;max-width:480px}
+.art{height:330px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 66% 32%,#5c503d 0,#332e26 26%,#171817 68%,#101111 100%);border:1px solid #35352f;display:flex;align-items:end;padding:26px;color:#d9c7a6;font:10px 'DM Sans',sans-serif;letter-spacing:3px}
+.art:before{content:"";position:absolute;width:210px;height:300px;border:1px solid #c5a87844;border-radius:50%;right:18%;top:-30px;transform:rotate(28deg);box-shadow:0 0 80px #c5a87816;pointer-events:none}
+.art:after{content:"";position:absolute;width:130px;height:230px;border:1px solid #c5a87833;border-radius:50%;right:29%;top:20px;transform:rotate(28deg);pointer-events:none}
+.search{display:flex;gap:10px;margin-top:30px;max-width:540px}
+.search input{flex:1;min-width:0;background:#111313;border:1px solid #343834;padding:15px 17px;color:var(--text);font:12px 'DM Sans',sans-serif;outline:none;transition:border .2s}
+.search input:focus{border-color:var(--gold-soft)}.search input::placeholder{color:#777a74}
+.btn{background:var(--gold);color:#141512;border:1px solid var(--gold);padding:14px 21px;font:600 10px 'DM Sans',sans-serif;letter-spacing:1.5px;cursor:pointer;transition:all .2s}.btn:hover{background:#d5bd96;border-color:#d5bd96}
+section{padding:30px 0 68px}.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
+h2{font:400 34px 'Playfair Display',serif;margin:9px 0 0;letter-spacing:-.4px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 18px}
+.card{cursor:pointer;min-width:0;transition:transform .25s}.card:hover{transform:translateY(-5px)}
+.poster{aspect-ratio:2/3;background:#171918;border:1px solid #292c29;overflow:hidden;position:relative}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,opacity .3s;opacity:.92}.card:hover .poster img{transform:scale(1.035);opacity:1}
+.card h3{font:400 15px 'Playfair Display',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:12px 0 6px;color:#e6e3dc}
+.meta{font-size:10px;color:var(--muted);letter-spacing:.3px}.gold{color:var(--gold)}
+.empty{grid-column:1/-1;border:1px solid var(--line);padding:32px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.3px}
+.row{padding:17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;font-size:12px;color:var(--muted);line-height:1.8}.row strong{color:var(--text);font:400 17px 'Playfair Display',serif}
+.modal{display:none;position:fixed;inset:0;background:#050606ef;align-items:center;justify-content:center;padding:22px;z-index:10;backdrop-filter:blur(8px)}.modal.show{display:flex}
+.box{background:#111313;border:1px solid #343832;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:34px;position:relative;box-shadow:0 24px 90px #0009}
+.close{position:absolute;right:16px;top:15px;background:transparent;color:var(--muted);border:1px solid #3a3d38;padding:8px 13px;font:9px 'DM Sans',sans-serif;letter-spacing:1.5px;cursor:pointer}.close:hover{color:var(--gold);border-color:var(--gold)}
+.detail{display:grid;grid-template-columns:220px 1fr;gap:32px}.detail img{width:100%;border:1px solid #343832}.detail h2{font-size:38px;margin:10px 0}.detail p{color:#aaa99f;line-height:1.85;font-size:12px}
+.detail input,.detail textarea{display:block;width:100%;background:#171a18;color:var(--text);border:1px solid #343832;padding:12px;margin:8px 0 16px;font:12px 'DM Sans',sans-serif;outline:none}.detail input:focus,.detail textarea:focus{border-color:var(--gold-soft)}.detail textarea{min-height:90px}.label{font-size:9px;color:var(--muted);letter-spacing:1.8px}
+footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#777a74;font:12px 'Playfair Display',serif;letter-spacing:.3px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{gap:5%}.art{height:270px}}
+@media(max-width:700px){.wrap{padding:0 20px}header{height:74px}.brand{font-size:16px}.brand small{font-size:8px;letter-spacing:2px}nav{gap:15px}nav a{font-size:9px}.hero{grid-template-columns:1fr;padding:65px 0 52px;gap:28px}.hero h1{font-size:54px}.art{height:190px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}section{padding:24px 0 50px}h2{font-size:29px}.box{padding:25px 18px}.detail{grid-template-columns:105px 1fr;gap:16px;padding-top:22px}.detail h2{font-size:25px}.detail p{font-size:11px}}
+@media(max-width:420px){nav{gap:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:48px}.search{gap:6px}.search .btn{padding:12px}.art{height:165px}}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="brand">We Breathe Through the Movie<small>A PERSONAL CINEMATIC JOURNAL</small></div><nav><a href="#discover">Discover</a><a href="#watchlist">Watchlist</a><a href="#diary">Diary</a></nav></header>
