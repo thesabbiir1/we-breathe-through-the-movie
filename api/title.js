@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const key = process.env.TMDB_API_KEY;
   if (!key) return res.status(500).json({ error: "TMDB_API_KEY is not configured" });
   try {
-    const append = media === "movie" ? "credits,external_ids,release_dates" : "credits,external_ids,content_ratings";
+    const append = media === "movie" ? "credits,external_ids,release_dates,videos,images" : "credits,external_ids,content_ratings,videos,images";
     const response = await tmdbFetch(`${media}/${id}`, { append_to_response: append, language: "en-US" }, key);
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Title lookup failed" });

@@ -23,7 +23,13 @@ export default async function handler(req, res) {
   };
 
   if (kind === "annual") Object.assign(params, { sort_by: "vote_average.desc", [dateField + ".gte"]: `${year}-01-01`, [dateField + ".lte"]: year === new Date().getUTCFullYear() ? today : `${year}-12-31`, "vote_count.gte": 50 });
-  if (kind === "box-office") Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 100 });
+  if (kind === "box-office") {
+    Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 10 });
+    if (req.query.year) {
+      params["primary_release_date.gte"] = `${year}-01-01`;
+      params["primary_release_date.lte"] = `${year}-12-31`;
+    }
+  }
   if (kind === "top-rated" || kind === "critically-acclaimed") Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": kind === "critically-acclaimed" ? 500 : 1000 });
   if (kind === "anticipated") Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today, "vote_count.gte": 5 });
   if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 100, "vote_count.lte": 1500 });
@@ -34,7 +40,19 @@ export default async function handler(req, res) {
       params[dateField + ".gte"] = `${year}-01-01`;
       params[dateField + ".lte"] = `${year}-12-31`;
     }
-    if (req.query.sort) params.sort_by = String(req.query.sort);
+    if (req.query.sort) {
+      const requestedSort = String(req.query.sort).slice(0, 48);
+      params.sort_by = media === "tv"
+        ? requestedSort.replace("primary_release_date", "first_air_date")
+        : requestedSort;
+    }
+    if (req.query.min_rating !== undefined && req.query.min_rating !== "") {
+      const minRating = Number(req.query.min_rating);
+      if (!Number.isFinite(minRating) || minRating < 0 || minRating > 10) {
+        return res.status(400).json({ error: "Minimum rating must be between 0 and 10" });
+      }
+      params["vote_average.gte"] = minRating;
+    }
   }
   if (req.query.region && media === "movie") params.region = String(req.query.region).slice(0, 2).toUpperCase();
   if (req.query.language) params.with_original_language = String(req.query.language).slice(0, 8);

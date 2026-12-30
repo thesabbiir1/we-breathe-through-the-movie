@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     }, key);
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.status_message || "TMDb search failed" });
-    const results = (data.results || []).filter(item => ["movie", "tv"].includes(item.media_type));
+    const results = (data.results || []).filter(item => ["movie", "tv", "person"].includes(item.media_type));
     res.setHeader("Cache-Control", "s-maxage=180, stale-while-revalidate=600");
     return res.status(200).json({ results, page: data.page, total_pages: data.total_pages });
   } catch {
