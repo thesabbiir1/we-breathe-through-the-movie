@@ -255,14 +255,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    }
    $('savePoster').onclick=async()=>{try{const blob=await makeShare();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
    $('sharePoster').onclick=async()=>{try{const blob=await makeShare();const file=new File([blob],'cineverse-'+id+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({title,files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();alert('Poster saved. You can now attach it in Instagram or WhatsApp.')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
-   // Trailer and scene stills from TMDb's attached media metadata.
-   const videos=(movie?.videos?.results||[]).filter(v=>v.site==='YouTube'&&['Trailer','Teaser'].includes(v.type)).slice(0,3);
-   const stills=(movie?.images?.backdrops||[]).slice(0,8);
-   if(videos.length||stills.length){
-    const section=document.createElement('section');section.style.cssText='max-width:1180px;margin:10px auto;border-top:1px solid var(--line)';
-    section.innerHTML='<div class="eyebrow">Watch & explore</div><h2 style="font-size:28px">Trailers & Scene Stills</h2><div class="media-gallery">'+videos.map(v=>'<a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+encodeURIComponent(v.key)+'"><img src="https://img.youtube.com/vi/'+encodeURIComponent(v.key)+'/hqdefault.jpg" alt="'+safe(v.name)+'"><span class="play">▶</span></a>').join('')+stills.map(x=>'<img loading="lazy" src="https://image.tmdb.org/t/p/w780'+x.file_path+'" alt="Scene still">').join('')+'</div>';
-    content.appendChild(section);
-   }
+   // Trailer and scene-still gallery removed because TMDb metadata cannot guarantee official studio sources.
    // Put the detail page's navigation controls at the top.
    const close=$('close');if(close){close.textContent='← BACK';close.onclick=()=>modal.classList.remove('show')}
  };
