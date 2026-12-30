@@ -3,7 +3,7 @@ import { tmdbFetch } from "../lib/tmdb.js";
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const id = String(req.query.id || "");
-  if (!/^\\d+$/.test(id)) return res.status(400).json({ error: "A valid person ID is required" });
+  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "A valid person ID is required" });
   const key = process.env.TMDB_API_KEY;
   if (!key) return res.status(500).json({ error: "TMDB_API_KEY is not configured" });
   try {
