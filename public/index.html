@@ -70,7 +70,7 @@ async function load(){try{let d=await api('/api/popular');cache={...cache,...Obj
 async function loadCollection(path,element,empty){try{const d=await api(path);const a=d.results||[];cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards(element,a,empty)}catch(e){document.getElementById(element).innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 function loadAnnual(){const year=new Date().getFullYear();document.getElementById('annualTitle').textContent='The Journal Selection — '+year;loadCollection('/api/discover?kind=annual&year='+year,'annual','No sufficiently rated releases found for this year yet.')}
 async function search(){let q=document.getElementById('q').value.trim();if(!q)return;try{let d=await api('/api/search?q='+encodeURIComponent(q));cache={...cache,...Object.fromEntries(d.results.map(x=>[x.id,x]))};cards('movies',d.results,'No matching films found.')}catch(e){alert(e.message)}}
-async function detail(id){try{let m=await api('/api/movie?id='+id);cache[id]=m;let w=get('watchlist').some(x=>x.id===m.id),old=get('diary').find(x=>x.id===m.id);const imdbId=m.external_ids?.imdb_id;
+async function detail(id){try{const [m,providerInfo]=await Promise.all([api('/api/movie?id='+id),api('/api/providers?id='+id+'&country=BD').catch(()=>null)]);cache[id]=m;let w=get('watchlist').some(x=>x.id===m.id),old=get('diary').find(x=>x.id===m.id);const imdbId=m.external_ids?.imdb_id;
 const digitalDates=(m.release_dates?.results||[]).flatMap(x=>(x.release_dates||[]).filter(d=>d.type===4).map(d=>({country:x.iso_3166_1,date:d.release_date}))).sort((a,b)=>a.date.localeCompare(b.date));
 const digitalDate=digitalDates.find(x=>x.country==='BD')||digitalDates[0];
 const providerData=providerInfo?.data||null;
