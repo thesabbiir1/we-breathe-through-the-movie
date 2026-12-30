@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const today = new Date().toISOString().slice(0, 10);
   const dateField = media === "movie" ? "primary_release_date" : "first_air_date";
   const params = {
-    language: String(req.query.language || "en-US"),
+    language: String(req.query.ui_language || "en-US"),
     page: Math.min(20, Math.max(1, Number(req.query.page) || 1)),
     include_adult: false,
     sort_by: String(req.query.sort || "popularity.desc")
