@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000"><title>Cineverse</title>
+<meta name="theme-color" content="#000000"><meta name="description" content="Discover movies, TV shows, anime and film news with CINEVERSE."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/icons/cineverse.svg"><link rel="apple-touch-icon" href="/icons/cineverse.svg"><title>CINEVERSE</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap');
 :root{--bg:#000000;--panel:#080808;--text:#f5f5f5;--muted:#969696;--line:#202020;--gold:#c6a56a;--gold-soft:#a98950;--green:#b7a27c}
@@ -35,7 +35,7 @@ section{padding:30px 0 68px}.head{display:flex;justify-content:space-between;ali
 h2{font:400 34px 'Playfair Display',serif;margin:9px 0 0;letter-spacing:-.4px}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 16px}
 .poster{border-radius:9px}.poster img{border-radius:8px}
-.site-header{height:auto;min-height:74px;border:0;display:flex;justify-content:center;padding:22px 0 8px}
+.site-header{height:auto;min-height:74px;border:0;display:flex;justify-content:center;padding:22px 0 8px}.cineverse-brand{display:flex!important;align-items:center;justify-content:center;gap:13px}.cineverse-brand img{display:block;width:38px;height:38px;object-fit:contain}.cineverse-brand span{font:600 22px "DM Sans",sans-serif;letter-spacing:5px;color:#eee}@media(max-width:700px){.cineverse-brand img{width:32px;height:32px}.cineverse-brand span{font-size:19px;letter-spacing:4px}}
 .site-header .brand{font:600 25px 'Playfair Display',serif;letter-spacing:3px;text-align:center}
 .quick-nav{position:relative;max-width:100%;display:flex;justify-content:center;gap:8px;padding:12px 0 16px;margin:0 auto;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .quick-nav::-webkit-scrollbar{display:none}
@@ -117,7 +117,7 @@ body.light-mode .theme-toggle{background:#fff;color:#222}
 .movie-news-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0 18px}.movie-news-tools input{flex:1;min-width:190px;background:#080808;color:#fff;border:1px solid #333;border-radius:24px;padding:11px 15px;font:12px inherit}.movie-news-tools button,.news-filter{background:#111;color:#aaa;border:1px solid #333;border-radius:22px;padding:9px 13px;font-size:10px;cursor:pointer}.news-filter.active,.movie-news-tools button:hover{background:#eee;color:#111;border-color:#eee}.news-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.news-filters::-webkit-scrollbar{display:none}.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.news-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:13px;min-height:122px;padding:12px;border:1px solid #292929;border-radius:12px;background:#0d0d0d;min-width:0}.news-card img{width:120px;height:100%;min-height:96px;max-height:130px;object-fit:cover;border-radius:8px;background:#181818}.news-card .news-source{font-size:9px;color:#d8b77a;letter-spacing:.5px;text-transform:uppercase}.news-card h3{font:15px/1.35 Georgia,serif;margin:7px 0;color:#eee}.news-card p{font-size:10px;line-height:1.5;color:#999;margin:0 0 7px}.news-card a{font-size:10px;color:#c7a56b;text-decoration:none}.news-date{font-size:9px;color:#777;margin:5px 0 8px}.news-status{font-size:10px;color:#888;margin:12px 0}.news-sources{font-size:10px;color:#777;line-height:1.7;margin:12px 0 0}.news-card .news-copy{min-width:0}@media(max-width:700px){.news-grid{grid-template-columns:1fr}.news-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px}.news-card img{width:104px;min-height:92px}.news-card h3{font-size:13px}.movie-news-tools input{min-width:130px}}
 </style></head>
 <body><div class="wrap">
-<header class="site-header"><div class="brand">CINEVERSE</div></header>
+<header class="site-header"><div class="brand cineverse-brand"><img src="/icons/cineverse.svg" alt="" width="34" height="34"><span>CINEVERSE</span></div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#discover">Popular Movies</a><a href="#trending">Trending This Week</a><a href="#recommended">For You</a><a href="#filters">Advanced Discovery</a><a href="#boxoffice">Worldwide Box Office</a><a href="#tvshows">TV Shows</a><a href="#watchlist">Watchlist</a><a href="#movieNews">Movie News</a></nav>
 <div class="search-wrap"><div class="search"><input id="q" type="search" autocomplete="off" placeholder="Search movies, TV shows & subtitles…"><button class="btn" id="search">SEARCH</button></div><div id="searchResults" class="search-results" role="listbox" aria-label="Search suggestions" hidden></div></div>
 <section id="discover"><div class="head"><div><div class="eyebrow">A place to begin</div><h2>Popular Movies</h2></div></div><div class="grid" id="movies"><div class="empty">Loading movies…</div></div></section>
@@ -308,4 +308,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
  $('movieNewsFilters').addEventListener('click',e=>{const b=e.target.closest('[data-news-filter]');if(!b)return;active=b.dataset.newsFilter;document.querySelectorAll('[data-news-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
  $('movieNewsSearch').addEventListener('input',render);$('refreshMovieNews').addEventListener('click',load);load();
 })();
-</script></body></html>
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+</body></html>
