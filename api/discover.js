@@ -6,44 +6,45 @@ export default async function handler(req, res) {
   if (!key) return res.status(500).json({ error: "TMDB_API_KEY is not configured" });
 
   const kind = String(req.query.kind || "annual");
+  const media = String(req.query.media || "movie").toLowerCase();
+  if (!["movie", "tv"].includes(media)) return res.status(400).json({ error: "Unsupported media type" });
+  const allowed = ["annual", "box-office", "top-rated", "anticipated", "hidden-gems", "critically-acclaimed", "filtered"];
+  if (!allowed.includes(kind)) return res.status(400).json({ error: "Unsupported discovery category" });
+
   const year = Number(req.query.year || new Date().getUTCFullYear());
-  if (!["annual", "box-office", "top-rated", "anticipated"].includes(kind)) {
-    return res.status(400).json({ error: "Unsupported discovery category" });
-  }
-  if (!Number.isInteger(year) || year < 1900 || year > 2100) {
-    return res.status(400).json({ error: "Invalid year" });
-  }
-
+  if (!Number.isInteger(year) || year < 1900 || year > 2100) return res.status(400).json({ error: "Invalid year" });
   const today = new Date().toISOString().slice(0, 10);
-  const start = `${year}-01-01`;
-  const end = year === new Date().getUTCFullYear() ? today : `${year}-12-31`;
-  const params = { language: "en-US", page: 1, include_adult: false };
+  const dateField = media === "movie" ? "primary_release_date" : "first_air_date";
+  const params = {
+    language: String(req.query.ui_language || "en-US"),
+    page: Math.min(20, Math.max(1, Number(req.query.page) || 1)),
+    include_adult: false,
+    sort_by: String(req.query.sort || "popularity.desc")
+  };
 
-  if (kind === "annual") {
-    Object.assign(params, {
-      sort_by: "vote_average.desc",
-      "primary_release_date.gte": start,
-      "primary_release_date.lte": end,
-      "vote_count.gte": 50
-    });
-  } else if (kind === "box-office") {
-    Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 100 });
-  } else if (kind === "top-rated") {
-    Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": 1000 });
-  } else {
-    Object.assign(params, {
-      sort_by: "popularity.desc",
-      "primary_release_date.gte": today,
-      "vote_count.gte": 5
-    });
+  if (kind === "annual") Object.assign(params, { sort_by: "vote_average.desc", [dateField + ".gte"]: `${year}-01-01`, [dateField + ".lte"]: year === new Date().getUTCFullYear() ? today : `${year}-12-31`, "vote_count.gte": 50 });
+  if (kind === "box-office") Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 100 });
+  if (kind === "top-rated" || kind === "critically-acclaimed") Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": kind === "critically-acclaimed" ? 500 : 1000 });
+  if (kind === "anticipated") Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today, "vote_count.gte": 5 });
+  if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 100, "vote_count.lte": 1500 });
+  if (kind === "filtered") {
+    if (req.query.genre) params.with_genres = String(req.query.genre).slice(0, 80);
+    if (req.query.country) params.with_origin_country = String(req.query.country).slice(0, 2).toUpperCase();
+    if (req.query.year) {
+      params[dateField + ".gte"] = `${year}-01-01`;
+      params[dateField + ".lte"] = `${year}-12-31`;
+    }
+    if (req.query.sort) params.sort_by = String(req.query.sort);
   }
+  if (req.query.region && media === "movie") params.region = String(req.query.region).slice(0, 2).toUpperCase();
+  if (req.query.language) params.with_original_language = String(req.query.language).slice(0, 8);
 
   try {
-    const response = await tmdbFetch("discover/movie", params, key);
+    const response = await tmdbFetch(`discover/${media}`, params, key);
     const data = await response.json();
-    if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Movie discovery failed" });
-    res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
-    return res.status(200).json({ results: data.results || [], page: data.page, total_pages: data.total_pages, year, kind });
+    if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Discovery failed" });
+    res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
+    return res.status(200).json({ results: data.results || [], page: data.page, total_pages: data.total_pages, year, kind, media });
   } catch {
     return res.status(502).json({ error: "Could not reach TMDb" });
   }
