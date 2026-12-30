@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (kind === "box-office") Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 100 });
   if (kind === "top-rated" || kind === "critically-acclaimed") Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": kind === "critically-acclaimed" ? 500 : 1000 });
   if (kind === "anticipated") Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today, "vote_count.gte": 5 });
-  if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 30, "vote_count.lte": 800 });
+  if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 100, "vote_count.lte": 1500 });
   if (kind === "filtered") {
     if (req.query.genre) params.with_genres = String(req.query.genre).slice(0, 80);
     if (req.query.country) params.with_origin_country = String(req.query.country).slice(0, 2).toUpperCase();
