@@ -63,7 +63,52 @@ footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#777a74;font:1
 @media(max-width:700px){.wrap{padding:0 14px}.site-header{min-height:60px;padding:17px 0 5px}.site-header .brand{font-size:23px}.quick-nav{justify-content:flex-start;margin:0 -14px;padding:10px 14px 13px}.quick-nav a{font-size:9px;padding:8px 10px}.search-wrap{margin:16px auto 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}section{padding:22px 0 44px}h2{font-size:27px}.card h3{font-size:11px;margin:8px 0 4px}.meta{font-size:9px}.box{padding:25px 18px}.detail{grid-template-columns:105px 1fr;gap:16px;padding-top:22px}.detail h2{font-size:25px}.detail p{font-size:11px}}
 @media(max-width:420px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 7px}.card h3{font-size:10px}.search{gap:6px}.search .btn{padding:12px}}
 
- .filter-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}.filter-bar select,.filter-bar input{min-width:0;background:#050505;color:var(--text);border:1px solid #292929;padding:12px;font:11px 'DM Sans',sans-serif}.filter-actions{display:flex;align-items:end}.filter-actions .btn{width:100%}.section-note{font-size:11px;color:var(--muted);margin-top:8px}@media(max-width:700px){.filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-actions{grid-column:1/-1}}</style></head>
+ .filter-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}.filter-bar select,.filter-bar input{min-width:0;background:#050505;color:var(--text);border:1px solid #292929;padding:12px;font:11px 'DM Sans',sans-serif}.filter-actions{display:flex;align-items:end}.filter-actions .btn{width:100%}.section-note{font-size:11px;color:var(--muted);margin-top:8px}@media(max-width:700px){.filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-actions{grid-column:1/-1}}
+/* CINEVERSE feature extension */
+:root{--accent:#c7a56b;--accent2:#8dabc0;--chip:#17130d}
+.search .btn{border-radius:999px;background:#c7a56b;color:#090909;border-color:#c7a56b;min-width:104px}
+.modal{padding:0;background:var(--bg);backdrop-filter:none;align-items:stretch;justify-content:stretch;z-index:100}
+.modal.show{display:block}
+.modal .box{width:100%;max-width:none;height:100dvh;max-height:none;overflow:auto;border:0;padding:30px max(5vw,18px) 70px;background:var(--bg);box-shadow:none}
+.modal .close{position:fixed;right:22px;top:18px;z-index:5;border-radius:30px;background:#111}
+.detail{max-width:1180px;margin:35px auto;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:clamp(20px,4vw,54px)}
+.detail>div:first-child>img{border-radius:12px;box-shadow:0 18px 50px #0009}
+.detail h2{font-size:clamp(32px,4vw,58px)}
+.detail .eyebrow{display:flex;flex-wrap:wrap;gap:7px}
+.genre-chip,.cast-chip,.detail-chip{display:inline-flex;align-items:center;border-radius:999px;padding:6px 11px;margin:3px 4px 3px 0;font-size:10px;line-height:1.3;border:1px solid #3b3428;background:#17130d;color:#e2c48f}
+.genre-chip{background:#141d25;border-color:#294050;color:#a9cbe0}
+.cast-chip{background:#1c1521;border-color:#46304f;color:#d7b4e5}
+.detail-chip{background:#172019;border-color:#314a37;color:#b5d3b6}
+.detail .rating-platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.media-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:15px}
+.media-gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;border:1px solid #333}
+.media-gallery a{position:relative;display:block}
+.media-gallery .play{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;text-shadow:0 2px 12px #000}
+.detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.detail-actions button{border-radius:999px}
+.heart-btn{border:1px solid #68303b!important;background:#241017!important;color:#ff8a9a!important}
+#watch.grid{display:block}
+#watch .card{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+#watch .poster{width:66px;aspect-ratio:2/3}
+#watch .card h3{white-space:normal;font-size:16px}
+.watch-added{font-size:10px;color:var(--muted);text-align:right}
+.watch-added strong{display:block;color:var(--gold);font-weight:500}
+#diaryList .row{align-items:center}
+.theme-toggle{border:1px solid #343434;background:#101010;color:var(--text);border-radius:999px;padding:9px 13px;cursor:pointer;font-size:10px}
+body.light-mode{--bg:#f4f1eb;--panel:#fff;--text:#181818;--muted:#696969;--line:#d9d3c9;background:var(--bg);color:var(--text)}
+body.light-mode .search input,body.light-mode .filter-bar select,body.light-mode .filter-bar input,body.light-mode .detail input,body.light-mode .detail textarea{background:#fff;color:#181818;border-color:#d2cabe}
+body.light-mode .search-results,body.light-mode .box{background:#f8f6f1;color:#181818}
+body.light-mode .search-result{color:#181818;border-color:#ddd}
+body.light-mode .search-result .sr-title{color:#181818!important}
+body.light-mode .card h3{color:#222}
+body.light-mode .quick-nav a{color:#555;border-color:#d5d0c7}
+body.light-mode .modal{background:#f4f1eb}
+body.light-mode .theme-toggle{background:#fff;color:#222}
+.anime-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.anime-tabs button{border:1px solid #343434;background:transparent;color:var(--muted);padding:9px 14px;border-radius:22px;cursor:pointer}
+.anime-tabs button.active{background:#c7a56b;color:#111;border-color:#c7a56b}
+@media(max-width:700px){.modal .box{padding:24px 14px 55px}.detail{grid-template-columns:105px minmax(0,1fr);gap:15px;margin:35px auto}.detail h2{font-size:25px}.detail .rating-platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.media-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#watch .card{grid-template-columns:52px 1fr auto;gap:10px}#watch .poster{width:52px}#watch .card h3{font-size:12px}}
+</style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#discover">Popular Movies</a><a href="#trending">Trending This Week</a><a href="#recommended">For You</a><a href="#filters">Advanced Discovery</a><a href="#boxoffice">Worldwide Box Office</a><a href="#tvshows">TV Shows</a><a href="#watchlist">Watchlist</a></nav>
@@ -77,7 +122,7 @@ footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#777a74;font:1
 <section id="streaming" hidden><div class="eyebrow">Find where to watch</div><h2>Streaming Guide</h2><label class="label" for="providerCountry">REGION</label><select id="providerCountry" style="background:#050505;color:var(--text);border:1px solid #292929;padding:11px;margin:10px 0 18px"><option value="BD">Bangladesh</option><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option></select><div class="empty">Streaming availability appears inside each movie’s details.</div></section>
 <section id="watchlist"><div class="eyebrow">For another evening</div><h2>My Watchlist</h2><div class="grid" id="watch"><div class="empty">Your watchlist is empty.</div></div></section>
 <section id="watched"><div class="eyebrow">A shelf of completed stories</div><h2>Watched</h2><div class="grid" id="watchedTitles"><div class="empty">Your watched list is empty.</div></div></section><section id="diary"><div class="eyebrow">A record of what stayed</div><h2>My Movie Diary</h2><div id="diaryList"><div class="empty">Your diary is empty.</div></div><p class="muted" id="stats"></p></section>
-<footer>Cineverse · Discover Beyond the Screen</footer></div>
+<section id="anime"><div class="eyebrow">Japanese animation universe</div><h2>Anime</h2><div class="anime-tabs"><button class="active" data-anime="movie">Anime Movies</button><button data-anime="tv">Anime Series</button></div><div class="grid" id="animeTitles"><div class="empty">Loading anime…</div></div></section><footer>Cineverse · Discover Beyond the Screen <button class="theme-toggle" id="themeToggle" type="button">Switch to Light Mode</button></footer></div>
 <div class="modal" id="modal"><div class="box"><button class="close" id="close">CLOSE</button><div id="content"></div></div></div>
 <script>
 const IMG='https://image.tmdb.org/t/p/w500';let cache={};let providerCountry='BD';
@@ -123,4 +168,118 @@ boxYear.addEventListener('change',loadBoxOffice);
 document.getElementById('q').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(liveSearch,280)});
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}if(e.key==='Escape')hideSearchResults()});
 document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideSearchResults()});document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('show');document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('show')};render();load();loadAnnual();loadCollection('/api/trending?media=movie&time=week','trendingMovies','No trending titles found.');loadCollection('/api/discover?kind=filtered&media=tv&sort=popularity.desc','tvTitles','No TV shows found.');loadCollection('/api/discover?kind=critically-acclaimed','criticallyTitles','No acclaimed titles found.');loadCollection('/api/discover?kind=hidden-gems','hiddenGemTitles','No hidden gems found.');loadRecommendations();loadBoxOffice();loadCollection('/api/discover?kind=top-rated','topRated','No top-rated movies found.');loadCollection('/api/upcoming','upcomingMovies','No upcoming movies listed.');loadCollection('/api/discover?kind=anticipated','anticipatedMovies','No upcoming anticipated movies listed.');
-</script></body></html>
+</script>
+<script>
+/* Full-page detail experience, diary reactions, watchlist chronology, sharing and theme */
+(function(){
+ const $=id=>document.getElementById(id);
+ const originalDetail=window.detail;
+ const today=()=>new Date().toISOString().slice(0,10);
+ const niceDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
+ const read=k=>JSON.parse(localStorage.getItem('wbm_'+k)||'[]');
+ const write=(k,v)=>localStorage.setItem('wbm_'+k,JSON.stringify(v));
+ const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const oldRender=window.render;
+ window.render=function(){
+   if(typeof oldRender==='function')oldRender();
+   const root=$('watch'); if(!root)return;
+   const list=read('watchlist');
+   if(!list.length){root.innerHTML='<div class="empty">Your watchlist is empty. Open a title and add it here.</div>';return}
+   root.innerHTML=list.map(m=>{
+    const title=m.title||m.name||'Untitled', added=m.addedAt||m.added_at||null;
+    return '<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img loading="lazy" src="https://image.tmdb.org/t/p/w185'+m.poster_path+'" alt="">':'')+'</div><div><h3>'+safe(title)+'</h3><div class="meta">'+safe((m.release_date||'').slice(0,4))+' · ★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</div><div class="meta">Plan to watch: '+safe(niceDate(m.plannedDate||today()))+'</div></div><div class="watch-added">'+(added?'<strong>'+Math.max(0,Math.floor((Date.now()-new Date(added).getTime())/86400000))+' days ago</strong>Added '+safe(niceDate(added.slice(0,10))):'<strong>Recently added</strong>')+'</div></article>';
+   }).join('');
+   root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media));
+ };
+ window.detail=async function(id,media='movie'){
+   await originalDetail(id,media);
+   const modal=$('modal'),content=$('content');
+   modal.classList.add('show');
+   const movie=window.cache?.[id]||null;
+   const dateInput=$('plannedDate');
+   if(dateInput){
+     const saved=read('watchlist').find(x=>x.id===Number(id)||String(x.id)===String(id));
+     dateInput.value=saved?.plannedDate||today();
+     dateInput.addEventListener('change',()=>{
+       const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
+       if(i>=0){a[i].plannedDate=dateInput.value;write('watchlist',a);window.render()}
+     });
+   }
+   const title=content.querySelector('.detail h2')?.textContent||'Cineverse';
+   const meta=content.querySelector('.detail .eyebrow');
+   if(meta&&movie?.genres?.length)meta.innerHTML='<span>'+safe((movie.release_date||movie.first_air_date||'').slice(0,4))+'</span>'+movie.genres.map(g=>'<span class="genre-chip">'+safe(g.name)+'</span>').join('');
+   const cast=content.querySelector('.detail p b');
+   if(cast&&movie?.credits?.cast){
+     const p=cast.parentElement;p.innerHTML='<b>Cast:</b><br>'+movie.credits.cast.slice(0,10).map(c=>'<span class="cast-chip">'+safe(c.name)+'</span>').join('');
+   }
+   const detailColumn=content.querySelector('.detail>div:last-child');
+   if(!detailColumn)return;
+   const originalRating=detailColumn.querySelector('#rating');
+   if(originalRating)originalRating.step='0.1';
+   const existing=read('diary').find(x=>String(x.id)===String(id));
+   const actions=document.createElement('div');actions.className='detail-actions';
+   actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
+   const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
+   $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
+   const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
+   async function makeShare(){
+    if(!posterUrl)throw new Error('Poster unavailable');
+    const img=new Image();img.crossOrigin='anonymous';img.src=posterUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load poster image'))});
+    const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#050505';ctx.fillRect(0,0,900,1200);
+    const scale=Math.min(650/img.width,850/img.height);const w=img.width*scale,h=img.height*scale;
+    ctx.drawImage(img,125,55,w,h);
+    const rating=$('rating')?.value||existing?.rating||'—';
+    ctx.fillStyle='#d5b77e';ctx.textAlign='center';ctx.font='600 34px Arial';ctx.fillText(title.slice(0,42),450,1000);
+    ctx.fillStyle='#fff';ctx.font='28px Arial';ctx.fillText('MY RATING  '+rating+'/10',450,1055);
+    ctx.fillStyle='#999';ctx.font='18px Arial';ctx.fillText('CINEVERSE',450,1135);
+    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   }
+   $('savePoster').onclick=async()=>{try{const blob=await makeShare();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
+   $('sharePoster').onclick=async()=>{try{const blob=await makeShare();const file=new File([blob],'cineverse-'+id+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({title,files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();alert('Poster saved. You can now attach it in Instagram or WhatsApp.')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
+   // Trailer and scene stills from TMDb's attached media metadata.
+   const videos=(movie?.videos?.results||[]).filter(v=>v.site==='YouTube'&&['Trailer','Teaser'].includes(v.type)).slice(0,3);
+   const stills=(movie?.images?.backdrops||[]).slice(0,8);
+   if(videos.length||stills.length){
+    const section=document.createElement('section');section.style.cssText='max-width:1180px;margin:10px auto;border-top:1px solid var(--line)';
+    section.innerHTML='<div class="eyebrow">Watch & explore</div><h2 style="font-size:28px">Trailers & Scene Stills</h2><div class="media-gallery">'+videos.map(v=>'<a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+encodeURIComponent(v.key)+'"><img src="https://img.youtube.com/vi/'+encodeURIComponent(v.key)+'/hqdefault.jpg" alt="'+safe(v.name)+'"><span class="play">▶</span></a>').join('')+stills.map(x=>'<img loading="lazy" src="https://image.tmdb.org/t/p/w780'+x.file_path+'" alt="Scene still">').join('')+'</div>';
+    content.appendChild(section);
+   }
+   // Put the detail page's navigation controls at the top.
+   const close=$('close');if(close){close.textContent='← BACK';close.onclick=()=>modal.classList.remove('show')}
+ };
+ // Add an explicit back-to-top experience when the detail overlay is open.
+ const theme=$('themeToggle');
+ const setTheme=light=>{document.body.classList.toggle('light-mode',light);localStorage.setItem('cineverse-theme',light?'light':'dark');if(theme)theme.textContent=light?'Switch to Pure Black':'Switch to Light Mode'};
+ setTheme(localStorage.getItem('cineverse-theme')==='light');
+ if(theme)theme.onclick=()=>setTheme(!document.body.classList.contains('light-mode'));
+ // Persist add date and default planned date when watchlist is changed.
+ const watchToggle=$('toggle');
+ // Search supports people as well as movie/TV titles.
+ const originalRenderResults=window.renderSearchResults;
+ if(typeof originalRenderResults==='function'){
+  window.renderSearchResults=function(items){
+   const box=$('searchResults');
+   const people=items.filter(x=>x.media_type==='person');
+   const titles=items.filter(x=>x.media_type!=='person');
+   originalRenderResults(titles);
+   if(people.length){const html=people.slice(0,4).map(p=>'<button class="search-result person-result" data-person="'+p.id+'"><span><b>'+safe(p.name)+'</b><br><span class="sr-meta">Actor / Director</span></span></button>').join('');box.insertAdjacentHTML('beforeend',html);box.hidden=false;box.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.person))}
+  };
+ }
+ async function openPerson(id){
+  try{const d=await fetch('/api/person?id='+encodeURIComponent(id)).then(r=>r.json());const content=$('content');content.innerHTML='<div class="eyebrow">Actor · Actress · Director</div><h2>'+safe(d.name)+'</h2><p class="muted">'+safe(d.biography||'')+'</p><h2 style="font-size:25px">Filmography</h2><div class="grid" id="personFilms"></div>';$('modal').classList.add('show');const root=$('personFilms');const a=(d.credits?.cast||[]).concat(d.credits?.crew||[]).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).slice(0,30);root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+'</div></article>').join('');root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media||'movie'))}catch(e){alert('Could not load person details')}
+ }
+ // Anime: distinct movie and series sub-tabs, Japanese original-language filter + animation genre.
+ async function loadAnime(media='movie'){
+  document.querySelectorAll('[data-anime]').forEach(b=>b.classList.toggle('active',b.dataset.anime===media));
+  const root=$('animeTitles');root.innerHTML='<div class="empty">Loading anime '+(media==='movie'?'movies':'series')+'…</div>';
+  try{const genre=media==='movie'?'16':'16';const d=await fetch('/api/discover?kind=filtered&media='+media+'&genre='+genre+'&language=ja&sort=popularity.desc').then(r=>r.json());const a=(d.results||[]).map(x=>({...x,media_type:media}));root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+media+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')||'<div class="empty">No anime titles found.</div>';root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media))}catch(e){root.innerHTML='<div class="empty">Anime discovery unavailable.</div>'}
+ }
+ document.querySelectorAll('[data-anime]').forEach(b=>b.onclick=()=>loadAnime(b.dataset.anime));
+ loadAnime('movie');
+ // Stamp existing watchlist records on first render so chronology remains stable.
+ const existingWatch=read('watchlist').map(x=>({...x,addedAt:x.addedAt||x.added_at||new Date().toISOString(),plannedDate:x.plannedDate||today()}));write('watchlist',existingWatch);
+ if(typeof oldRender==='function')window.render();
+})();
+</script>
+</body></html>
