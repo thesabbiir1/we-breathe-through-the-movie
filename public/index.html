@@ -195,7 +195,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    await originalDetail(id,media);
    const modal=$('modal'),content=$('content');
    modal.classList.add('show');
-   const movie=window.cache?.[id]||null;
+   const movie=cache?.[id]||null;
    const dateInput=$('plannedDate');
    if(dateInput){
      const saved=read('watchlist').find(x=>x.id===Number(id)||String(x.id)===String(id));
@@ -220,6 +220,19 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    const actions=document.createElement('div');actions.className='detail-actions';
    actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
    const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
+   const watchButton=detailColumn.querySelector('#toggle');
+   if(watchButton)watchButton.onclick=()=>{
+    const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
+    if(i>=0)a.splice(i,1);else a.unshift({...cache[id],plannedDate:$('plannedDate')?.value||today(),addedAt:new Date().toISOString()});
+    write('watchlist',a);watchButton.textContent=i>=0?'ADD TO WATCHLIST':'REMOVE FROM WATCHLIST';window.render();
+   };
+   const saveButton=detailColumn.querySelector('#save');
+   if(saveButton)saveButton.onclick=()=>{
+    const a=read('diary'),prior=a.find(x=>String(x.id)===String(id));
+    const item={...(prior||{}),id:Number(id),title,media_type:media,year:(cache[id]?.release_date||cache[id]?.first_air_date||'').slice(0,4),rating:$('rating').value===''?null:Number($('rating').value),note:$('note').value,date:prior?.date||today()};
+    const next=[item,...a.filter(x=>String(x.id)!==String(id))];write('diary',next);window.render();$('modal').classList.remove('show');
+   };
+
    $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
    const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
    async function makeShare(){
