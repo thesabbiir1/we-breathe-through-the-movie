@@ -23,7 +23,13 @@ export default async function handler(req, res) {
   };
 
   if (kind === "annual") Object.assign(params, { sort_by: "vote_average.desc", [dateField + ".gte"]: `${year}-01-01`, [dateField + ".lte"]: year === new Date().getUTCFullYear() ? today : `${year}-12-31`, "vote_count.gte": 50 });
-  if (kind === "box-office") Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 100 });
+  if (kind === "box-office") {
+    Object.assign(params, { sort_by: "revenue.desc", "vote_count.gte": 10 });
+    if (req.query.year) {
+      params["primary_release_date.gte"] = `${year}-01-01`;
+      params["primary_release_date.lte"] = `${year}-12-31`;
+    }
+  }
   if (kind === "top-rated" || kind === "critically-acclaimed") Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": kind === "critically-acclaimed" ? 500 : 1000 });
   if (kind === "anticipated") Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today, "vote_count.gte": 5 });
   if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 100, "vote_count.lte": 1500 });
