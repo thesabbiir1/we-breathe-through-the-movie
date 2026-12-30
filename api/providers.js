@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   const id = String(req.query.id || "");
   const country = String(req.query.country || "BD").toUpperCase();
-  if (!/^\\d+$/.test(id)) return res.status(400).json({ error: "A valid movie ID is required" });
+  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "A valid movie ID is required" });
   if (!/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: "A valid two-letter country code is required" });
   const key = process.env.TMDB_API_KEY;
   if (!key) return res.status(500).json({ error: "TMDB_API_KEY is not configured" });
