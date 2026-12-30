@@ -5,7 +5,7 @@ export default async function handler(req, res) {
   const id = String(req.query.id || "");
   const country = String(req.query.country || "BD").toUpperCase();
   const media = String(req.query.media || "movie").toLowerCase();
-  if (!/^\\d+$/.test(id)) return res.status(400).json({ error: "A valid title ID is required" });
+  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "A valid title ID is required" });
   if (!/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: "A valid two-letter country code is required" });
   if (!["movie", "tv"].includes(media)) return res.status(400).json({ error: "A valid media type is required" });
   const key = process.env.TMDB_API_KEY;
