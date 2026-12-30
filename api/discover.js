@@ -34,7 +34,19 @@ export default async function handler(req, res) {
       params[dateField + ".gte"] = `${year}-01-01`;
       params[dateField + ".lte"] = `${year}-12-31`;
     }
-    if (req.query.sort) params.sort_by = String(req.query.sort);
+    if (req.query.sort) {
+      const requestedSort = String(req.query.sort).slice(0, 48);
+      params.sort_by = media === "tv"
+        ? requestedSort.replace("primary_release_date", "first_air_date")
+        : requestedSort;
+    }
+    if (req.query.min_rating !== undefined && req.query.min_rating !== "") {
+      const minRating = Number(req.query.min_rating);
+      if (!Number.isFinite(minRating) || minRating < 0 || minRating > 10) {
+        return res.status(400).json({ error: "Minimum rating must be between 0 and 10" });
+      }
+      params["vote_average.gte"] = minRating;
+    }
   }
   if (req.query.region && media === "movie") params.region = String(req.query.region).slice(0, 2).toUpperCase();
   if (req.query.language) params.with_original_language = String(req.query.language).slice(0, 8);
