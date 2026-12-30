@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const response = await tmdbFetch("movie/upcoming", {
       language: "en-US",
       page: 1,
-      region: "US"
+      region: "BD"
     }, key);
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Upcoming movies lookup failed" });
