@@ -129,7 +129,7 @@ body.light-mode .theme-toggle{background:#fff;color:#222}
 #annual .card{max-width:100%}
 #movieNews{display:none}body.news-view #movieNews{display:block}
 body.news-view .wrap>section:not(#movieNews){display:none!important}body.news-view .wrap>.search-wrap{display:none!important}
-.shelf-collapsed>.card:nth-child(n+9){display:none}
+.shelf-collapsed>.card:nth-child(n+8){display:none}
 .shelf-more-wrap{display:flex;justify-content:center;margin:18px 0 0}.shelf-more{background:#101010;color:#ddd;border:1px solid #353535;border-radius:999px;padding:9px 18px;cursor:pointer}
 @media(max-width:700px){.craft-group h3{font-size:20px}.film-hook{font-size:9px}.craft-group .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style><style id="cineverse-search-theme-fix">
@@ -445,8 +445,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   .grid,.craft-group .grid,#content .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 /* Show ten items per standard collapsed shelf: five posters across, two rows */
-.shelf-collapsed>.card:nth-child(n+9):nth-child(-n+10){display:block!important}
-.shelf-collapsed>.card:nth-child(n+11){display:none!important}
+
+.shelf-collapsed>.card:nth-child(n+8){display:none!important}
 </style><style id="cineverse-navigation-polish-v4">
 /* Keep the page and the outer gutters visually continuous */
 html,body{background:var(--bg,#fff)!important}
@@ -817,7 +817,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
 #filters h2{font-size:24px}
 .shelf-more-wrap{display:flex;justify-content:center;margin:22px 0 0}
 .shelf-more{min-width:132px}
-.shelf-collapsed>.card:nth-child(n+9){display:none}
+.shelf-collapsed>.card:nth-child(n+8){display:none}
 .shelf-collapsed>.card:nth-child(n+9):nth-last-child(-n+0){display:none}
 .anticipated-controls{display:flex;gap:9px;margin:18px 0}
 .anticipated-controls select{background:#101010;color:#eee;border:1px solid #333;border-radius:9px;padding:10px 13px}
@@ -890,11 +890,11 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
+  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
   let btn=wrap.querySelector('button');
-  if(items.length>8){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
+  if(items.length>7){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
   else wrap.replaceChildren();
  }
  // Apply the same eight-card preview to every movie and TV grid, including grids created later.
@@ -1300,7 +1300,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
 #filters h2{font-size:24px}
 .shelf-more-wrap{display:flex;justify-content:center;margin:22px 0 0}
 .shelf-more{min-width:132px}
-.shelf-collapsed>.card:nth-child(n+9){display:none}
+.shelf-collapsed>.card:nth-child(n+8){display:none}
 .shelf-collapsed>.card:nth-child(n+9):nth-last-child(-n+0){display:none}
 .anticipated-controls{display:flex;gap:9px;margin:18px 0}
 .anticipated-controls select{background:#101010;color:#eee;border:1px solid #333;border-radius:9px;padding:10px 13px}
@@ -1373,11 +1373,11 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
+  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
   let btn=wrap.querySelector('button');
-  if(items.length>8){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
+  if(items.length>7){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
   else wrap.replaceChildren();
  }
  const observer=new MutationObserver(records=>{for(const record of records){const root=record.target.closest?.('.grid');if(root&&shelfIds.includes(root.id)){decorate(root);installShelf(root);}}});
@@ -1650,7 +1650,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
 #filters h2{font-size:24px}
 .shelf-more-wrap{display:flex;justify-content:center;margin:22px 0 0}
 .shelf-more{min-width:132px}
-.shelf-collapsed>.card:nth-child(n+9){display:none}
+.shelf-collapsed>.card:nth-child(n+8){display:none}
 .shelf-collapsed>.card:nth-child(n+9):nth-last-child(-n+0){display:none}
 .anticipated-controls{display:flex;gap:9px;margin:18px 0}
 .anticipated-controls select{background:#101010;color:#eee;border:1px solid #333;border-radius:9px;padding:10px 13px}
@@ -1723,11 +1723,11 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
+  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
   let btn=wrap.querySelector('button');
-  if(items.length>8){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
+  if(items.length>7){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
   else wrap.replaceChildren();
  }
  const observer=new MutationObserver(records=>{for(const record of records){const root=record.target.closest?.('.grid');if(root&&shelfIds.includes(root.id)){decorate(root);installShelf(root);}}});
