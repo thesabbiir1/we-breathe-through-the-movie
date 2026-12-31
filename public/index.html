@@ -425,6 +425,28 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #content .grid,.grid,.poster-grid,.movie-grid{gap:12px 6px!important}
   .card h3{font-size:9px!important}
 }
+</style><style id="cineverse-desktop-topnav-fullwidth-grid-v3">
+/* Desktop: replace the fixed left sidebar with a clean top navigation */
+@media(min-width:1001px){
+  .wrap{width:100%!important;max-width:none!important;margin:0 auto!important;padding:0 clamp(24px,2.5vw,48px)!important}
+  .site-header{width:100%;justify-content:center!important;padding:20px 0 10px!important;min-height:76px!important}
+  .site-header .brand{text-align:center!important}
+  .quick-nav{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;margin:0 auto!important;padding:12px 0 16px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:8px!important;overflow:visible!important;white-space:normal!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
+  .quick-nav:before,.quick-nav:after{display:none!important;content:none!important}
+  .quick-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:auto!important;min-height:0!important;padding:10px 14px!important;border:1px solid #292929!important;border-radius:22px!important;background:transparent!important;font-size:11px!important}
+  .quick-nav a:before{display:none!important;content:none!important}
+  .quick-nav .profile-button{width:auto!important;margin:0!important;padding:10px 14px!important;border-radius:22px!important}
+  .section-subnav{position:relative!important;top:auto!important;width:100%;margin:10px 0 18px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;justify-content:center!important}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+/* Keep the requested four posters per row on mobile */
+@media(max-width:700px){
+  .wrap{width:100%!important;max-width:none!important}
+  .grid,.craft-group .grid,#content .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* Show ten items per standard collapsed shelf: five posters across, two rows */
+.shelf-collapsed>.card:nth-child(n+9):nth-child(-n+10){display:block!important}
+.shelf-collapsed>.card:nth-child(n+11){display:none!important}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
