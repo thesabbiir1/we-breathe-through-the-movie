@@ -391,6 +391,24 @@ footer{border-color:#e7e9ed!important;color:#828893!important}
  #content .vision-gallery{grid-template-columns:1fr 1fr!important}
 }
 @media(max-width:380px){.wrap{padding-left:11px!important;padding-right:11px!important}.quick-nav{width:calc(100% + 22px)!important;margin-left:-11px!important;margin-right:-11px!important}.grid{gap:11px 8px!important}.quick-nav a{min-width:44px!important;padding:4px 5px!important}}
+</style><style id="cineverse-layout-data-fix-v2">
+/* Restore a natural viewport scale: use the full available desktop canvas beside the floating rail. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.wrap{width:calc(100% - 92px)!important;max-width:1600px!important;margin:18px 18px 28px 74px!important;padding:30px clamp(24px,4vw,64px) 64px!important}
+.hero{padding-top:64px!important;padding-bottom:54px!important}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:22px 18px!important}
+.card h3{font-size:15px!important}
+.poster{aspect-ratio:2/3!important}
+@media(min-width:761px) and (max-width:1100px){
+ .wrap{width:calc(100% - 82px)!important;margin-left:68px!important;padding-left:24px!important;padding-right:24px!important}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:10px 14px 40px!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 11px!important}
+ .hero{padding:30px 0 26px!important}
+ .quick-nav{max-width:none!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
@@ -426,8 +444,8 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function api(path){let r=await fetch(path);let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
 function poster(m){return m.poster_path?`<img loading="lazy" src="${IMG+m.poster_path}" alt="">`:'<div class="empty">No poster</div>'}
 function cards(el,arr,empty){const root=document.getElementById(el);const section=root.closest('section');if(!arr.length){if(section&&['upcomingMovies','boxOffice','anticipatedMovies','criticallyTitles','hiddenGemTitles','trendingMovies','tvTitles'].includes(el))section.hidden=true;root.innerHTML='<div class="empty">'+empty+'</div>';return}if(section)section.hidden=false;root.innerHTML=arr.map(m=>{const title=m.title||m.name||'Untitled';const date=m.release_date||m.first_air_date||'';const planned=el==='watch'&&m.plannedDate?'<div class="meta gold">Planned: '+esc(m.plannedDate)+'</div>':'';return '<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+poster(m)+'</div><h3>'+esc(title)+'</h3><div class="meta">'+date.slice(0,4)+' <span class="gold">★ '+(m.vote_average?m.vote_average.toFixed(1):'—')+'</span></div>'+planned+'</article>'}).join('');root.querySelectorAll('.card').forEach(c=>c.onclick=()=>detail(c.dataset.id,c.dataset.media))}
-async function load(){try{let d=await api('/api/popular');cache={...cache,...Object.fromEntries(d.results.map(x=>[x.id,x]))};cards('movies',d.results,'No movies found.')}catch(e){document.getElementById('movies').innerHTML='<div class="empty">'+esc(e.message)+'. Check TMDB_API_KEY in Vercel Environment Variables.</div>'}}
-async function loadCollection(path,element,empty){try{const d=await api(path);const media=path.includes('media=tv')?'tv':'movie';const a=(d.results||[]).map(x=>({...x,media_type:x.media_type||media}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards(element,a,empty)}catch(e){const root=document.getElementById(element);root.closest('section')?.setAttribute('hidden','');root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function load(){const root=document.getElementById('movies');root.innerHTML='<div class="empty">Loading popular movies…</div>';try{let d=await api('/api/popular');let items=Array.isArray(d.results)?d.results:[];if(!items.length){d=await api('/api/discover?kind=filtered&media=movie&sort=popularity.desc');items=Array.isArray(d.results)?d.results:[]}cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('movies',items,'No popular movies are available right now.')}catch(e){root.innerHTML='<div class="empty">Popular movies could not load: '+esc(e.message)+'. Please refresh in a moment.</div>'}}
+async function loadCollection(path,element,empty){const root=document.getElementById(element);try{const d=await api(path);const media=path.includes('media=tv')?'tv':'movie';let a=(d.results||[]).map(x=>({...x,media_type:x.media_type||media}));if(!a.length&&element==='trendingMovies'){const fallback=await api('/api/discover?kind=filtered&media=movie&sort=popularity.desc');a=(fallback.results||[]).map(x=>({...x,media_type:'movie'}))}cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards(element,a,empty)}catch(e){if(element==='trendingMovies'){try{const fallback=await api('/api/discover?kind=filtered&media=movie&sort=popularity.desc');const a=(fallback.results||[]).map(x=>({...x,media_type:'movie'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards(element,a,empty);return}catch(fallbackError){root.innerHTML='<div class="empty">Trending movies could not load: '+esc(fallbackError.message)+'</div>';return}}root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 async function loadAnnual(){const year=new Date().getFullYear();document.getElementById('annualTitle').textContent='The Journal Selection — '+year;try{const d=await api('/api/discover?kind=annual&year='+year);const a=d.results||[];const C=a.length?a.reduce((sum,m)=>sum+(m.vote_average||0),0)/a.length:0;const minimum=50;const score=m=>{const v=m.vote_count||0;const R=m.vote_average||0;return (v/(v+minimum))*R+(minimum/(v+minimum))*C};a.sort((x,y)=>score(y)-score(x));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('annual',a,'No sufficiently rated releases found for this year yet.')}catch(e){document.getElementById('annual').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
 let searchTimer=null,searchRequest=0;
 function hideSearchResults(){const box=document.getElementById('searchResults');box.hidden=true;box.innerHTML=''}
