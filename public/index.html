@@ -434,23 +434,23 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  shelfIds.forEach(id=>{const root=$(id);if(root)observer.observe(root,{childList:true});});
  shelfIds.forEach(id=>{decorate($(id));installShelf($(id))});
 // Load a broad multi-page anticipated catalogue (up to 150 titles).
- const yearSelect=$('anticipatedYear'),monthSelect=$('anticipatedMonth'),groups=$('anticipatedGroups');
+ const antYearSelect=$('anticipatedYear'),antMonthSelect=$('anticipatedMonth'),groups=$('anticipatedGroups');
  async function loadAnticipatedCatalogue(){
   if(!groups)return;groups.innerHTML='<div class="empty">Collecting up to 150 upcoming films…</div>';
-  const years=yearSelect?.value&&yearSelect.value!=='all'?[Number(yearSelect.value)]:[2027,2028,2029];
+  const years=antYearSelect?.value&&antYearSelect.value!=='all'?[Number(antYearSelect.value)]:[2027,2028,2029];
   try{
    const batches=await Promise.all(years.flatMap(y=>Array.from({length:5},(_,i)=>api('/api/discover?kind=anticipated&media=movie&year='+y+'&page='+(i+1)).catch(()=>({results:[]})))));
    const seen=new Set(),items=batches.flatMap(x=>x.results||[]).filter(m=>m.release_date&&new Date(m.release_date)>=new Date(new Date().toISOString().slice(0,10))&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>(a.release_date||'').localeCompare(b.release_date||'')).slice(0,150).map(m=>({...m,media_type:'movie'}));
    cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};
-   const month=monthSelect?.value||'all';const filtered=items.filter(m=>month==='all'||Number(m.release_date.slice(5,7))===Number(month));
+   const month=antMonthSelect?.value||'all';const filtered=items.filter(m=>month==='all'||Number(m.release_date.slice(5,7))===Number(month));
    groups.replaceChildren();
    if(!filtered.length){groups.innerHTML='<div class="empty">No upcoming titles with confirmed dates in this selection yet.</div>';return;}
    const byYear={};filtered.forEach(m=>{const y=m.release_date.slice(0,4);(byYear[y]??=[]).push(m)});
    Object.entries(byYear).forEach(([y,list])=>{const section=document.createElement('div');section.className='anticipated-year-group';const h=document.createElement('h3');h.textContent=y+' · '+list.length+' titles';const grid=document.createElement('div');grid.className='grid';grid.id='anticipated-'+y;section.append(h,grid);groups.append(section);cards(grid.id,list,'No titles');decorate(grid);installShelf(grid);});
   }catch(e){groups.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
  }
- if(yearSelect){yearSelect.innerHTML='<option value="all">All years · 2027–2029</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>';yearSelect.onchange=loadAnticipatedCatalogue;}
- if(monthSelect)monthSelect.onchange=loadAnticipatedCatalogue;
+ if(antYearSelect){antYearSelect.innerHTML='<option value="all">All years · 2027–2029</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>';antYearSelect.onchange=loadAnticipatedCatalogue;}
+ if(antMonthSelect)antMonthSelect.onchange=loadAnticipatedCatalogue;
  loadAnticipatedCatalogue();
  // A compact light/dark switch sits beside Search, not in the footer only.
  const searchButton=$('search'),searchRow=searchButton?.parentElement;
@@ -465,14 +465,14 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  window.addEventListener('hashchange',syncNews);syncNews();
  document.querySelectorAll('[data-news-page]').forEach(a=>a.addEventListener('click',()=>{location.hash='movieNews';syncNews()}));
  // Journal Selection: selector covers the current year and four previous years.
- const annual=$('annual'),yearSelect=$('annualYear');
+ const annual=$('annual'),antYearSelect=$('annualYear');
  async function loadAnnualYear(y){
   if(!annual)return;
   annual.innerHTML='<div class="empty">Loading Journal Selection '+y+'…</div>';
   try{const d=await api('/api/discover?kind=annual&year='+y+'&page=1');const items=(d.results||[]).map(m=>({...m,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};cards('annual',items,'No ranked titles available for '+y+'.');decorate(annual);installShelf(annual);}
   catch(e){annual.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
  }
- if(yearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)yearSelect.add(new Option(y,y));yearSelect.value=String(now);yearSelect.onchange=()=>loadAnnualYear(yearSelect.value);loadAnnualYear(now);}
+ if(antYearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)antYearSelect.add(new Option(y,y));antYearSelect.value=String(now);antYearSelect.onchange=()=>loadAnnualYear(antYearSelect.value);loadAnnualYear(now);}
  // All-Time and yearly worldwide box office, with explicit worldwide revenue labels.
  const boxYear=$('boxOfficeYear');
  async function loadBoxOfficeSelection(){
