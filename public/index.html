@@ -416,6 +416,7 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
+  if(root.dataset.shelfCount===String(items.length))return;root.dataset.shelfCount=String(items.length);
   root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
