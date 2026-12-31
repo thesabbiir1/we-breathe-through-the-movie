@@ -376,7 +376,7 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  // Box-office: allow All Time; show reported collection when TMDb includes it.
  const boxYear=$('boxOfficeYear');
  if(boxYear&&!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All Time','all'),0);
- if(boxYear){boxYear.addEventListener('change',()=>{if(boxYear.value==='all')loadAllTimeBoxOffice();});}
+ if(boxYear){boxYear.addEventListener('change',e=>{e.stopImmediatePropagation();if(boxYear.value==='all')loadAllTimeBoxOffice();else loadBoxOffice();},true);}
  async function loadAllTimeBoxOffice(){
    const root=$('boxOffice');root.innerHTML='<div class="empty">Loading all-time worldwide box office…</div>';
    try{const d=await api('/api/discover?kind=box-office');const items=(d.results||[]).map(x=>({...x,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('boxOffice',items,'No all-time box-office records found.');await enrichBoxOffice(items.slice(0,8));}
@@ -385,7 +385,25 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  async function enrichBoxOffice(items){
    const root=$('boxOffice');await Promise.all(items.map(async m=>{try{const d=await api('/api/title?id='+m.id+'&media=movie');const card=root.querySelector('[data-id="'+m.id+'"]');if(!card||!d.revenue)return;const line=document.createElement('div');line.className='boxoffice-figure';line.textContent='Worldwide: </html>+Number(d.revenue).toLocaleString();card.append(line);}catch(_){}}));
  }
- const originalBoxRender=window.loadBoxOffice;
+ const boxObserver=new MutationObserver(()=>{const root=$('boxOffice');if(!root)return;const cardsNow=[...root.querySelectorAll('.card')].slice(0,8);cardsNow.forEach(card=>{if(card.dataset.revenueChecked)return;card.dataset.revenueChecked='1';const id=card.dataset.id;api('/api/title?id='+id+'&media=movie').then(d=>{if(!d.revenue)return;const line=document.createElement('div');line.className='boxoffice-figure';line.textContent='Worldwide: 
+ // Fetch a full, separate series ranking; don't mix TV ratings into the movie list.
+ (async()=>{try{const d=await api('/api/discover?kind=top-rated&media=tv');const a=(d.results||[]).map(x=>({...x,media_type:'tv'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('topRatedSeries',a,'No top-rated series found.');}catch(e){if($('topRatedSeries'))$('topRatedSeries').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}})();
+ // Journal Selection: show distinct yearly shelves for the current year and two preceding years.
+ (async()=>{const root=$('annual');if(!root)return;const current=new Date().getFullYear();const years=[current,current-1,current-2];const groups=await Promise.all(years.map(async y=>{try{const d=await api('/api/discover?kind=annual&year='+y);return {year:y,items:d.results||[]};}catch(_){return {year:y,items:[]};}}));root.innerHTML=groups.map(g=>'<div class="annual-year"><h3 style="font:23px Playfair Display,serif;margin:20px 0 14px">The Journal Selection — '+g.year+'</h3><div class="grid annual-year-grid" data-year="'+g.year+'">'+(g.items.length?g.items.map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,4)+' <span class="gold">★ '+Number(m.vote_average||0).toFixed(1)+'</span></div></article>').join(''):'<div class="empty">No ranked releases for '+g.year+'.</div>')+'</div></div>').join('');root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,card.dataset.media));root.querySelectorAll('.annual-year-grid').forEach(installShelf);})();
+ // Anticipated releases: retrieve three future years and group by calendar month.
+ let anticipatedData=[];
+ (async()=>{const root=$('anticipatedGroups');if(!root)return;root.innerHTML='<div class="empty">Loading 2027–2029 release calendar…</div>';
+ const years=[2027,2028,2029];const results=await Promise.all(years.map(async year=>{try{const d=await api('/api/discover?kind=filtered&media=movie&year='+year+'&sort=popularity.desc');return (d.results||[]).map(m=>({...m,media_type:'movie',_year:year}));}catch(_){return [];}}));
+ anticipatedData=results.flat();renderAnticipated();})();
+ function renderAnticipated(){const root=$('anticipatedGroups');if(!root)return;const y=$('anticipatedYear')?.value||'all',mo=$('anticipatedMonth')?.value||'all';const items=anticipatedData.filter(m=>(y==='all'||String(m._year)===y)&&(mo==='all'||String(Number((m.release_date||'').slice(5,7)))===mo));if(!items.length){root.innerHTML='<div class="empty">No matching release dates are listed yet. TMDb schedules can change.</div>';return;}
+ const months=Array.from({length:12},(_,i)=>i+1);root.innerHTML=[...new Set(items.map(x=>x._year))].sort().map(year=>'<div class="anticipated-year-group"><h3>'+year+'</h3>'+months.map(month=>{const list=items.filter(x=>x._year===year&&Number((x.release_date||'').slice(5,7))===month);if(!list.length)return '';return '<div class="anticipated-month"><h4>'+new Date(2000,month-1,1).toLocaleString('en',{month:'long'})+'</h4><div class="grid">'+list.slice(0,8).map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,10)+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')+'</div></div>';}).join('')+'</div>').join('');
+ root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,'movie'));
+ }
+ $('anticipatedYear')?.addEventListener('change',renderAnticipated);$('anticipatedMonth')?.addEventListener('change',renderAnticipated);
+ // Keep the original Watchlist date-added data intact; diary is intentionally unchanged.
+})();
+</script>
+</body></html>+Number(d.revenue).toLocaleString();card.append(line);}).catch(()=>{});});});boxObserver.observe($('boxOffice'),{childList:true,subtree:true});
  // Fetch a full, separate series ranking; don't mix TV ratings into the movie list.
  (async()=>{try{const d=await api('/api/discover?kind=top-rated&media=tv');const a=(d.results||[]).map(x=>({...x,media_type:'tv'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('topRatedSeries',a,'No top-rated series found.');}catch(e){if($('topRatedSeries'))$('topRatedSeries').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}})();
  // Journal Selection: show distinct yearly shelves for the current year and two preceding years.
