@@ -465,14 +465,14 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  window.addEventListener('hashchange',syncNews);syncNews();
  document.querySelectorAll('[data-news-page]').forEach(a=>a.addEventListener('click',()=>{location.hash='movieNews';syncNews()}));
  // Journal Selection: selector covers the current year and four previous years.
- const annual=$('annual'),antYearSelect=$('annualYear');
+ const annual=$('annual'),journalYearSelect=$('annualYear');
  async function loadAnnualYear(y){
   if(!annual)return;
   annual.innerHTML='<div class="empty">Loading Journal Selection '+y+'…</div>';
   try{const d=await api('/api/discover?kind=annual&year='+y+'&page=1');const items=(d.results||[]).map(m=>({...m,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};cards('annual',items,'No ranked titles available for '+y+'.');decorate(annual);installShelf(annual);}
   catch(e){annual.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
  }
- if(antYearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)antYearSelect.add(new Option(y,y));antYearSelect.value=String(now);antYearSelect.onchange=()=>loadAnnualYear(antYearSelect.value);loadAnnualYear(now);}
+ if(journalYearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)journalYearSelect.add(new Option(y,y));journalYearSelect.value=String(now);journalYearSelect.onchange=()=>loadAnnualYear(journalYearSelect.value);loadAnnualYear(now);}
  // All-Time and yearly worldwide box office, with explicit worldwide revenue labels.
  const boxYear=$('boxOfficeYear');
  async function loadBoxOfficeSelection(){
