@@ -469,6 +469,36 @@ body>.wrap,.wrap{background:transparent!important}
  .quick-nav a[data-main-tab] .main-nav-icon{width:17px!important;height:17px!important}
  .quick-nav a[data-main-tab] span{font-size:9px!important}
 }
+</style><style id="cineverse-desktop-poster-nav-refine-v5">
+/* Desktop-only refinement: more breathing room and slightly smaller posters */
+@media(min-width:1001px){
+ .wrap{
+  padding-left:clamp(52px,6.2vw,112px)!important;
+  padding-right:clamp(52px,6.2vw,112px)!important;
+ }
+ .grid{column-gap:18px!important;row-gap:24px!important}
+ /* Give every main item a consistent footprint so labels never collide or wrap */
+ .quick-nav a[data-main-tab]{
+  box-sizing:border-box!important;
+  width:94px!important;
+  min-width:94px!important;
+  flex:0 0 94px!important;
+  padding:10px 7px!important;
+  white-space:nowrap!important;
+ }
+ .quick-nav a[data-main-tab] span{
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  font-size:10px!important;
+  letter-spacing:0!important;
+ }
+ .quick-nav a[data-main-tab] .main-nav-icon{
+  width:19px!important;height:19px!important;
+  margin:0 auto!important;
+ }
+}
+/* Preserve the current mobile layout and four-column poster grid unchanged */
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
