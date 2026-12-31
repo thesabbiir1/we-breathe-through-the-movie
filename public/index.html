@@ -517,7 +517,7 @@ body>.wrap,.wrap{background:transparent!important}
 /* Responsive catalogue: eight across on desktop, three across on phones. */
 @media(min-width:1001px){
   .wrap section .grid,.anticipated-year-group .grid,.craft-group .grid{
-    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
     gap:22px 13px!important;
   }
 }
@@ -1090,9 +1090,9 @@ const content=document.getElementById('content');if(content){const observer=new 
    if(!header)return;
    root.classList.add('cineverse-shelf-grid');
    const expanded=root.dataset.cineverseExpanded==='1';
-   root.classList.toggle('shelf-collapsed',!expanded&&cards.length>8);
+   root.classList.toggle('shelf-collapsed',!expanded&&cards.length>7);
    let button=header.querySelector(':scope > .shelf-see-more');
-   if(cards.length>8){
+   if(cards.length>7){
      if(!button){
        button=document.createElement('button');button.type='button';
        button.className='shelf-see-more';button.setAttribute('aria-expanded','false');
