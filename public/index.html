@@ -499,7 +499,20 @@ body>.wrap,.wrap{background:transparent!important}
  }
 }
 /* Preserve the current mobile layout and four-column poster grid unchanged */
-</style></head>
+</style>
+<style id="cineverse-poster-size-70-v6">
+/* Poster cards reduced to roughly 70% of their previous footprint. */
+@media(min-width:1001px){
+ .grid:not(#watch){grid-template-columns:repeat(7,minmax(0,1fr))!important;column-gap:16px!important;row-gap:24px!important}
+}
+@media(max-width:1000px){
+ .grid:not(#watch){grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:9px!important;row-gap:18px!important}
+}
+@media(max-width:700px){
+ .grid:not(#watch){grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:8px!important;row-gap:16px!important}
+}
+</style>
+</head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#home" data-main-tab="home">Home</a><a href="#discover" data-main-tab="movies">Movies</a><a href="#tvshows" data-main-tab="tv">TV Shows</a><a href="#awards" data-main-tab="awards">Awards</a><a href="#subtitles" data-main-tab="subtitles">Subtitles</a><a href="#craftSelection" data-main-tab="collections">Collections</a><a href="#watchlist" data-main-tab="library" data-library-page>My Library</a><button type="button" id="profileButton" class="profile-button" aria-label="Open profile">Create Profile</button></nav><nav class="section-subnav" id="sectionSubnav" aria-label="Section navigation"></nav>
