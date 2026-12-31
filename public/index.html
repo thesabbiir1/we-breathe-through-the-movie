@@ -409,7 +409,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .hero{padding:30px 0 26px!important}
  .quick-nav{max-width:none!important}
 }
-</style></head>
+</style><style id="cineverse-black-text-white-ui-v1">:root{--text:#111!important;--muted:#454545!important;--line:#dedede!important;--panel:#fff!important}body,.wrap{background:#fff!important;color:#111!important}h1,h2,h3,h4,.brand,.card h3,.section-title,.vision-section-title{color:#080808!important}p,.muted,.hero p,.meta,.label,.eyebrow{color:#333!important}nav a,.quick-nav a,.section-subnav a{color:#242424!important}.quick-nav a.active,.section-subnav a.active{color:#fff!important}.card,.profile-box,.awards-grid article,.search-result,.row{background:#fff!important;color:#111!important;border-color:#dedede!important}input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #cfcfcf!important}input::placeholder,textarea::placeholder{color:#777!important}.empty{color:#444!important}</style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#home" data-main-tab="home">Home</a><a href="#discover" data-main-tab="movies">Movies</a><a href="#tvshows" data-main-tab="tv">TV Shows</a><a href="#awards" data-main-tab="awards">Awards</a><a href="#subtitles" data-main-tab="subtitles">Subtitles</a><a href="#craftSelection" data-main-tab="collections">Collections</a><a href="#watchlist" data-main-tab="library" data-library-page>My Library</a><button type="button" id="profileButton" class="profile-button" aria-label="Open profile">Create Profile</button></nav><nav class="section-subnav" id="sectionSubnav" aria-label="Section navigation"></nav>
@@ -489,7 +489,19 @@ if(castMount&&cast.length){
  castMount.querySelectorAll('.vision-avatar').forEach(a=>a.addEventListener('click',()=>selectCast(Number(a.dataset.castIndex))));selectCast(0);
 }else if(castMount){castMount.innerHTML='<p>Cast information is not available for this title.</p>'}
 const releaseSection=detailRoot.querySelector('section');
-if(releaseSection){const grid=document.createElement('div');grid.className='vision-release-grid';const values=[['Release date',release||'Not listed'],['Digital release',digitalDate?digitalDate.date.slice(0,10)+' · '+digitalDate.country:'Not listed'],['Production budget',m.budget?'const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
+if(releaseSection){
+ const grid=document.createElement('div');
+ grid.className='vision-release-grid';
+ const values=[
+  ['Release date',release||'Not listed'],
+  ['Digital release',digitalDate?digitalDate.date.slice(0,10)+' · '+digitalDate.country:'Not listed'],
+  ['Production budget',m.budget?'$'+Number(m.budget).toLocaleString():'Not listed'],
+  ['Box office',m.revenue?'$'+Number(m.revenue).toLocaleString():'Not listed']
+ ];
+ grid.innerHTML=values.map(([label,value])=>'<div class="vision-release-item"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join('');
+ releaseSection.appendChild(grid);
+}
+const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
 document.getElementById('markWatched').onclick=()=>{let a=get('watched');if(a.some(x=>x.id===m.id))a=a.filter(x=>x.id!==m.id);else a=[{id:m.id,title,media_type:media,poster_path:m.poster_path,release_date:release,vote_average:m.vote_average},...a];put('watched',a);document.getElementById('markWatched').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHED':'MARK AS WATCHED';render();loadRecommendations()};
 document.getElementById('toggle').onclick=()=>{let a=get('watchlist');if(a.some(x=>x.id===m.id)){a=a.filter(x=>x.id!==m.id)}else{a=[{...m,plannedDate:document.getElementById('plannedDate').value},...a]}put('watchlist',a);document.getElementById('toggle').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHLIST':'ADD TO WATCHLIST';render()};
 document.getElementById('save').onclick=()=>{let a=get('diary').filter(x=>x.id!==m.id);a.unshift({id:m.id,title,media_type:media,year:release.slice(0,4),rating:document.getElementById('rating').value===''?null:Number(document.getElementById('rating').value),note:document.getElementById('note').value,date:new Date().toISOString().slice(0,10)});put('diary',a);render();document.getElementById('modal').classList.remove('show')};
