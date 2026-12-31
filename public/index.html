@@ -1143,6 +1143,74 @@ const content=document.getElementById('content');if(content){const observer=new 
  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="cineverse-phase1-polish">
+/* Phase 1: prevent rating/title collisions and keep card metadata readable */
+.card{min-width:0;overflow:visible}
+.card .poster{isolation:isolate}
+.card h3{max-width:100%;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+.card>.meta{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;min-height:18px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.card>.meta .gold{white-space:nowrap}
+/* Detail preview: stable two-column desktop layout and compact mobile stacking */
+#content .cine-detail-hero{position:relative;isolation:isolate;min-height:clamp(280px,42vw,520px);display:flex;align-items:flex-end;padding:clamp(22px,5vw,64px);background-color:#080808;background-size:cover;background-position:center 35%;overflow:hidden}
+#content .cine-detail-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000e 0%,#0009 52%,#0003 100%),linear-gradient(0deg,#000d,transparent 75%);z-index:-1}
+#content .cine-detail-copy{width:min(760px,100%);position:relative}
+#content .cine-detail-copy h1{font-size:clamp(34px,6vw,72px);line-height:1.04;margin:14px 0}
+#content .cine-detail-copy p{max-width:650px;color:#e1e1e1;font-size:clamp(12px,1.3vw,15px);line-height:1.8}
+#content .detail{align-items:start}
+#content .detail>div{min-width:0}
+#content .detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 22px}
+#content .detail-actions button{min-height:42px;padding:11px 16px;white-space:normal;line-height:1.35}
+#content .detail input,#content .detail textarea,#content .detail select,
+.profile-box input:not([type=file]),.subtitle-search input,.subtitle-search select{
+ background:#101010!important;color:#f5f5f5!important;border:1px solid #555!important;border-radius:8px
+}
+#content .detail input::placeholder,#content .detail textarea::placeholder,
+.profile-box input::placeholder,.subtitle-search input::placeholder{color:#aaa!important;opacity:1}
+#content .detail input:focus,#content .detail textarea:focus,#content .detail select:focus,
+.profile-box input:focus,.subtitle-search input:focus,.subtitle-search select:focus{
+ border-color:#d0b27b!important;outline:2px solid #d0b27b35;outline-offset:1px
+}
+#content .detail input[type=date],#content .detail input[type=number]{color-scheme:dark}
+#content .cine-director-credit{margin:12px 0 18px;padding:13px 15px;border:1px solid #302a20;border-radius:10px;background:#0d0c0a}
+#content .cine-director-credit .label{display:block;margin-bottom:5px;color:#bda16d}
+#content .cine-director-credit strong{font:17px 'Playfair Display',serif;color:#eee}
+#content #visionCastSection{clear:both}
+@media(max-width:700px){
+ #content .cine-detail-hero{min-height:310px;padding:20px 15px;background-position:center}
+ #content .cine-detail-copy h1{font-size:36px}
+ #content .cine-detail-copy p{font-size:12px;line-height:1.65}
+ #content .detail{grid-template-columns:105px minmax(0,1fr);gap:14px}
+ #content .detail-actions{gap:7px}
+ #content .detail-actions button{flex:1 1 130px;min-width:0;font-size:9px;padding:10px}
+}
+</style>
+<script id="cineverse-phase1-director-credit">
+(()=> {
+ const previous=window.detail;
+ if(typeof previous!=='function')return;
+ window.detail=async function(id,media='movie'){
+  await previous(id,media);
+  const movie=window.cineverseCurrentTitle||window.cache?.[id];
+  const root=document.querySelector('#content .detail');
+  if(!movie||!root)return;
+  const crew=movie.credits?.crew||[];
+  const director=crew.find(person=>person.job==='Director')||crew.find(person=>person.department==='Directing');
+  const existing=root.querySelector('.cine-director-credit');
+  if(existing)existing.remove();
+  if(director){
+   const panel=document.createElement('div');
+   panel.className='cine-director-credit';
+   panel.innerHTML='<span class="label">DIRECTED BY</span><strong></strong>';
+   panel.querySelector('strong').textContent=director.name||'Not listed';
+   const castSection=root.querySelector('#visionCastSection');
+   const column=root.querySelector(':scope > div:last-child');
+   (castSection||column)?.insertBefore(panel,castSection||column.firstChild);
+  }
+ };
+})();
+</script>
+
 </body></html>+Number(m.budget).toLocaleString():'Not reported'],['Box office',m.revenue?'const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
 document.getElementById('markWatched').onclick=()=>{let a=get('watched');if(a.some(x=>x.id===m.id))a=a.filter(x=>x.id!==m.id);else a=[{id:m.id,title,media_type:media,poster_path:m.poster_path,release_date:release,vote_average:m.vote_average},...a];put('watched',a);document.getElementById('markWatched').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHED':'MARK AS WATCHED';render();loadRecommendations()};
 document.getElementById('toggle').onclick=()=>{let a=get('watchlist');if(a.some(x=>x.id===m.id)){a=a.filter(x=>x.id!==m.id)}else{a=[{...m,plannedDate:document.getElementById('plannedDate').value},...a]}put('watchlist',a);document.getElementById('toggle').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHLIST':'ADD TO WATCHLIST';render()};
