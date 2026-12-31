@@ -174,6 +174,48 @@ body.watchlist-view .quick-nav a[data-library-page],body.diary-view .quick-nav a
 #content .detail h2{letter-spacing:-.6px}
 #content section{scroll-margin-top:20px}
 @media(max-width:700px){.cine-hero{min-height:570px;margin:8px 0 22px;border-radius:15px}.cine-hero-shade{background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.74) 45%,rgba(0,0,0,.12) 100%)}.cine-hero-content{padding:22px}.cine-hero-count{top:20px;right:20px;font-size:24px}.cine-hero-copy h1{font-size:44px}.cine-hero-copy p{font-size:11px}.cine-hero-dots{margin-top:25px}#content .cine-detail-hero{min-height:430px;margin:0 -14px 25px;padding:24px 18px}#content .cine-detail-hero h1{font-size:40px}}
+</style><style id="cineverse-reference-design-v2">
+/* Reference 01: compact icon rail + clearly named main tabs */
+@media(min-width:1001px){
+ .wrap{max-width:none;width:auto;margin-left:218px;margin-right:30px;padding:0 3.2%}
+ .site-header{justify-content:flex-start;min-height:76px;padding-top:18px}
+ .site-header .brand{text-align:left}
+ .quick-nav{position:fixed;z-index:80;left:18px;top:18px;bottom:18px;width:174px;max-width:none;margin:0;padding:100px 12px 18px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;overflow-y:auto;white-space:normal;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(155deg,rgba(31,34,38,.91),rgba(9,10,12,.94));backdrop-filter:blur(24px);box-shadow:0 18px 60px #0008}
+ .quick-nav:before{content:"CINEVERSE";position:absolute;top:29px;left:19px;color:#f4f1eb;font:600 15px 'Playfair Display',serif;letter-spacing:2px}
+ .quick-nav:after{content:"YOUR CINEMA SPACE";position:absolute;top:52px;left:20px;color:#888;font-size:7px;letter-spacing:2px}
+ .quick-nav a{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:11px;color:#aeb0b4;font-size:10px;letter-spacing:.25px;text-transform:none;transition:all .2s}
+ .quick-nav a:before{width:20px;text-align:center;color:#c7a56b;font-size:14px;line-height:1}
+ .quick-nav a[data-main-tab="home"]:before{content:"⌂"}.quick-nav a[data-main-tab="movies"]:before{content:"▣"}.quick-nav a[data-main-tab="tv"]:before{content:"▤"}.quick-nav a[data-main-tab="awards"]:before{content:"✧"}.quick-nav a[data-main-tab="subtitles"]:before{content:"文"}.quick-nav a[data-main-tab="collections"]:before{content:"▦"}.quick-nav a[data-main-tab="library"]:before{content:"♡"}
+ .quick-nav a:hover,.quick-nav a:focus,.quick-nav a.active{background:rgba(255,255,255,.09);border-color:#ffffff12;color:#fff}
+ .quick-nav a.active:before{color:#e2c184}
+ .quick-nav .profile-button{margin-top:auto;width:100%;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid #ffffff1a;color:#eee;padding:12px 8px}
+ .section-subnav{position:sticky;top:8px;z-index:40;backdrop-filter:blur(18px);background:rgba(12,13,15,.78);border:1px solid #ffffff12;border-radius:14px;padding:9px 12px;margin:10px 0 18px}
+}
+@media(max-width:1000px){
+ .quick-nav{border:1px solid #ffffff12;border-radius:15px;background:rgba(19,20,23,.8);backdrop-filter:blur(18px);padding:9px}
+ .quick-nav a{border-radius:12px;background:rgba(255,255,255,.025)}
+}
+ /* Reference 02: layered glass UI, cool cinema lighting and soft panels */
+body{background:radial-gradient(ellipse at 78% 8%,rgba(74,91,110,.16),transparent 34%),radial-gradient(ellipse at 12% 42%,rgba(91,72,55,.10),transparent 32%),#07090c}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.018),transparent 35%,rgba(100,130,150,.025))}
+.cine-hero{border:1px solid #ffffff20;background-color:#10151b;box-shadow:0 24px 70px #0008}
+.cine-hero:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff12;border-radius:15px;pointer-events:none;z-index:1}
+.cine-hero-content{z-index:2}
+.search-wrap,.section-subnav,.grid .card,.box{backdrop-filter:blur(16px)}
+.search-results{background:rgba(12,14,17,.94);backdrop-filter:blur(24px);border:1px solid #ffffff1b;border-radius:16px;overflow:hidden}
+.card{padding:7px;border:1px solid #ffffff0c;border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));}
+.card .poster{border-radius:11px!important}
+.card h3,.card .meta{padding-left:3px;padding-right:3px}
+section:not(.cine-hero){scroll-margin-top:30px}
+@media(max-width:700px){.card{padding:4px;border-radius:11px}.card .poster{border-radius:8px!important}}
+/* Reference 03: title-specific TMDb backdrop, not a generic poster wallpaper */
+#content .cine-detail-hero{position:relative;min-height:clamp(390px,55vw,650px);margin:0 calc(-1 * max(5vw,18px)) 32px;padding:clamp(30px,6vw,82px);background-color:#080a0d;background-position:center 28%;background-size:cover;border-bottom:1px solid #ffffff18}
+#content .cine-detail-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.70) 42%,rgba(0,0,0,.15) 100%),linear-gradient(0deg,#050608 0%,transparent 68%);z-index:-1}
+#content .cine-detail-hero .cine-detail-copy{position:relative;z-index:1}
+#content .cine-detail-hero h1{max-width:760px;text-shadow:0 4px 35px #000}
+#content .cine-detail-hero p{color:#e1e2e3;text-shadow:0 2px 16px #000}
+#content .detail{position:relative;z-index:1}
+@media(max-width:700px){#content .cine-detail-hero{min-height:470px;margin:0 -14px 26px;padding:26px 18px;background-position:center center}}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
@@ -573,6 +615,6 @@ if ('serviceWorker' in navigator) {
 (()=>{const root=document.getElementById('cineverseHero');if(!root)return;let items=[],index=0,timer=null;const $=id=>document.getElementById(id),img=p=>p?'https://image.tmdb.org/t/p/original'+p:'';function draw(){if(!items.length)return;const m=items[index],title=m.title||m.name||'Untitled';root.querySelector('.cine-hero-bg').style.backgroundImage=m.backdrop_path?'url("'+img(m.backdrop_path)+'")':(m.poster_path?'url("'+img(m.poster_path)+'")':'none');$('cineHeroTitle').textContent=title;$('cineHeroMeta').textContent=[(m.release_date||m.first_air_date||'').slice(0,4),m.vote_average?'★ '+Number(m.vote_average).toFixed(1)+'/10':''].filter(Boolean).join('  ·  ');$('cineHeroOverview').textContent=m.overview||'Discover the story, cast and details behind this film.';$('cineHeroIndex').textContent=String(index+1).padStart(2,'0');$('cineHeroTotal').textContent=String(items.length).padStart(2,'0');$('cineHeroDots').innerHTML=items.map((x,i)=>'<button type="button" class="'+(i===index?'active':'')+'" aria-label="Show featured movie '+(i+1)+'" data-slide="'+i+'"></button>').join('');$('cineHeroDots').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.slide);draw();restart()});$('cineHeroExplore').onclick=()=>window.detail&&window.detail(m.id,'movie')}
 function move(n){if(!items.length)return;index=(index+n+items.length)%items.length;draw()}function restart(){clearInterval(timer);timer=setInterval(()=>move(1),7000)}$('cineHeroPrev').onclick=()=>{move(-1);restart()};$('cineHeroNext').onclick=()=>{move(1);restart()};root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
 fetch('/api/popular').then(r=>r.json()).then(d=>{items=(d.results||[]).filter(m=>m.backdrop_path||m.poster_path).slice(0,8);if(!items.length)throw Error('No featured titles');draw();restart()}).catch(()=>{$('cineHeroTitle').textContent='Discover your next favourite film';$('cineHeroOverview').textContent='Explore trending films, acclaimed stories and new discoveries below.'});
-const content=document.getElementById('content');if(content){const observer=new MutationObserver(()=>{const detail=content.querySelector('.detail');if(!detail||content.querySelector('.cine-detail-hero'))return;const image=detail.querySelector('img')?.src||'';const title=detail.querySelector('h2')?.textContent||'Cinematic Stories';const overview=detail.querySelector('p')?.textContent||'Explore the story, cast and details.';const meta=detail.querySelector('.eyebrow')?.textContent||'';const hero=document.createElement('div');hero.className='cine-detail-hero';if(image)hero.style.backgroundImage='url("'+image.replace('/w500/','/original/')+'")';hero.innerHTML='<div class="cine-detail-copy"><div class="eyebrow">'+meta+'</div><h1></h1><p></p></div>' ;hero.querySelector('h1').textContent=title;hero.querySelector('p').textContent=overview;content.insertBefore(hero,detail)});observer.observe(content,{childList:true,subtree:true})}
+const content=document.getElementById('content');if(content){const observer=new MutationObserver(()=>{const detail=content.querySelector('.detail');if(!detail||content.querySelector('.cine-detail-hero'))return;const poster=detail.querySelector('img')?.src||'';const title=detail.querySelector('h2')?.textContent||'Cinematic Stories';const overview=detail.querySelector('p')?.textContent||'Explore the story, cast and details.';const meta=detail.querySelector('.eyebrow')?.textContent||'';const titleData=Object.values(cache||{}).find(x=>(x.title||x.name||'')===title)||{};const backdrop=titleData.backdrop_path?'https://image.tmdb.org/t/p/original'+titleData.backdrop_path:poster.replace('/w500/','/original/');const hero=document.createElement('div');hero.className='cine-detail-hero';if(backdrop)hero.style.backgroundImage='url("'+backdrop+'")';hero.innerHTML='<div class="cine-detail-copy"><div class="eyebrow">'+meta+'</div><h1></h1><p></p></div>' ;hero.querySelector('h1').textContent=title;hero.querySelector('p').textContent=overview;content.insertBefore(hero,detail)});observer.observe(content,{childList:true,subtree:true})}
 })();
 </script></body></html>
