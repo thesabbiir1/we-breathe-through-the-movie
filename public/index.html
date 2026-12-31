@@ -403,7 +403,17 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  // Keep the original Watchlist date-added data intact; diary is intentionally unchanged.
 })();
 </script>
-</body></html>+Number(d.revenue).toLocaleString();card.append(line);}).catch(()=>{});});});boxObserver.observe($('boxOffice'),{childList:true,subtree:true});
+<script id="cineverse-expanded-rankings">
+(async()=>{
+ async function fetchRanked(media,element){
+  const pages=await Promise.all(Array.from({length:6},(_,i)=>api('/api/discover?kind=top-rated&media='+media+'&page='+(i+1)).catch(()=>({results:[]}))));
+  const seen=new Set();const items=pages.flatMap(x=>x.results||[]).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;}).map(x=>({...x,media_type:media}));
+  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};
+  cards(element,items,media==='tv'?'No top-rated series found.':'No top-rated movies found.');
+ }
+ await Promise.all([fetchRanked('movie','topRated'),fetchRanked('tv','topRatedSeries')]);
+})();
+</script></body></html>+Number(d.revenue).toLocaleString();card.append(line);}).catch(()=>{});});});boxObserver.observe($('boxOffice'),{childList:true,subtree:true});
  // Fetch a full, separate series ranking; don't mix TV ratings into the movie list.
  (async()=>{try{const d=await api('/api/discover?kind=top-rated&media=tv');const a=(d.results||[]).map(x=>({...x,media_type:'tv'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('topRatedSeries',a,'No top-rated series found.');}catch(e){if($('topRatedSeries'))$('topRatedSeries').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}})();
  // Journal Selection: show distinct yearly shelves for the current year and two preceding years.
