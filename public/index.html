@@ -128,6 +128,13 @@ body.news-view .wrap>section:not(#movieNews){display:none!important}body.news-vi
 .shelf-collapsed>.card:nth-child(n+9){display:none}
 .shelf-more-wrap{display:flex;justify-content:center;margin:18px 0 0}.shelf-more{background:#101010;color:#ddd;border:1px solid #353535;border-radius:999px;padding:9px 18px;cursor:pointer}
 @media(max-width:700px){.craft-group h3{font-size:20px}.film-hook{font-size:9px}.craft-group .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style><style id="cineverse-search-theme-fix">
+.search-theme-toggle{min-width:48px;border:1px solid #353535;border-radius:9px;background:#101010;color:#eee;font-size:20px;cursor:pointer}
+.cineverse-light{--bg:#f5f3ef;--panel:#fff;--text:#191919;--muted:#65615b;--line:#d9d5ce;background:var(--bg);color:var(--text)}
+.cineverse-light .card,.cineverse-light .modal .box,.cineverse-light .search input,.cineverse-light .search-theme-toggle{background:#fff;color:#191919;border-color:#d8d2c8}
+.cineverse-light nav a{color:#555}.cineverse-light .film-hook{color:#555}
+.anticipated-year-group{margin:26px 0 40px}.anticipated-year-group h3{font:22px 'Playfair Display',serif;color:var(--gold);margin-bottom:14px}
+#anticipatedGroups .grid{margin-bottom:16px}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
@@ -416,16 +423,39 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
-  if(root.dataset.shelfCount===String(items.length))return;root.dataset.shelfCount=String(items.length);
   root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
-  wrap.innerHTML='';
-  if(items.length>8){const btn=document.createElement('button');btn.type='button';btn.className='shelf-more';btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};wrap.append(btn);}
+  let btn=wrap.querySelector('button');
+  if(items.length>8){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
+  else wrap.replaceChildren();
  }
- const observer=new MutationObserver(()=>{shelfIds.forEach(id=>{const r=$(id);decorate(r);installShelf(r)});});
- observer.observe(document.body,{childList:true,subtree:true});
+ const observer=new MutationObserver(records=>{for(const record of records){const root=record.target.closest?.('.grid');if(root&&shelfIds.includes(root.id)){decorate(root);installShelf(root);}}});
+ shelfIds.forEach(id=>{const root=$(id);if(root)observer.observe(root,{childList:true});});
  shelfIds.forEach(id=>{decorate($(id));installShelf($(id))});
+// Load a broad multi-page anticipated catalogue (up to 150 titles).
+ const yearSelect=$('anticipatedYear'),monthSelect=$('anticipatedMonth'),groups=$('anticipatedGroups');
+ async function loadAnticipatedCatalogue(){
+  if(!groups)return;groups.innerHTML='<div class="empty">Collecting up to 150 upcoming films…</div>';
+  const years=yearSelect?.value&&yearSelect.value!=='all'?[Number(yearSelect.value)]:[2027,2028,2029];
+  try{
+   const batches=await Promise.all(years.flatMap(y=>Array.from({length:5},(_,i)=>api('/api/discover?kind=anticipated&media=movie&year='+y+'&page='+(i+1)).catch(()=>({results:[]})))));
+   const seen=new Set(),items=batches.flatMap(x=>x.results||[]).filter(m=>m.release_date&&new Date(m.release_date)>=new Date(new Date().toISOString().slice(0,10))&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>(a.release_date||'').localeCompare(b.release_date||'')).slice(0,150).map(m=>({...m,media_type:'movie'}));
+   cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};
+   const month=monthSelect?.value||'all';const filtered=items.filter(m=>month==='all'||Number(m.release_date.slice(5,7))===Number(month));
+   groups.replaceChildren();
+   if(!filtered.length){groups.innerHTML='<div class="empty">No upcoming titles with confirmed dates in this selection yet.</div>';return;}
+   const byYear={};filtered.forEach(m=>{const y=m.release_date.slice(0,4);(byYear[y]??=[]).push(m)});
+   Object.entries(byYear).forEach(([y,list])=>{const section=document.createElement('div');section.className='anticipated-year-group';const h=document.createElement('h3');h.textContent=y+' · '+list.length+' titles';const grid=document.createElement('div');grid.className='grid';grid.id='anticipated-'+y;section.append(h,grid);groups.append(section);cards(grid.id,list,'No titles');decorate(grid);installShelf(grid);});
+  }catch(e){groups.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }
+ if(yearSelect){yearSelect.innerHTML='<option value="all">All years · 2027–2029</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>';yearSelect.onchange=loadAnticipatedCatalogue;}
+ if(monthSelect)monthSelect.onchange=loadAnticipatedCatalogue;
+ loadAnticipatedCatalogue();
+ // A compact light/dark switch sits beside Search, not in the footer only.
+ const searchButton=$('search'),searchRow=searchButton?.parentElement;
+ if(searchRow&&!$('searchThemeToggle')){const toggle=document.createElement('button');toggle.id='searchThemeToggle';toggle.type='button';toggle.className='search-theme-toggle';toggle.textContent='☼';toggle.title='Switch light / dark appearance';toggle.setAttribute('aria-label','Switch light or dark appearance');searchButton.after(toggle);toggle.onclick=()=>{document.body.classList.toggle('cineverse-light');toggle.textContent=document.body.classList.contains('cineverse-light')?'☾':'☼';const footerToggle=$('themeToggle');if(footerToggle)footerToggle.textContent=document.body.classList.contains('cineverse-light')?'Switch to Dark Mode':'Switch to Light Mode';};}
+
  // Advanced Discovery is a collapsible panel directly below search.
  const filters=$('filters'),searchWrap=document.querySelector('.search-wrap');
  if(filters&&searchWrap&&!searchWrap.contains(filters))searchWrap.append(filters);
@@ -458,8 +488,7 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  }
  if(boxYear){if(!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All-Time','all'),0);boxYear.value='all';boxYear.onchange=loadBoxOfficeSelection;loadBoxOfficeSelection();}
  // Add a See More control to each month shelf in Most Anticipated.
- const anticipatedObserver=new MutationObserver(()=>document.querySelectorAll('#anticipatedGroups .grid').forEach(installShelf));
- const ag=$('anticipatedGroups');if(ag)anticipatedObserver.observe(ag,{childList:true,subtree:true});
+
  // Curated craft collections: 20 titles per discipline, selected for their craft.
  const collections={
  craftVisuals:['Blade Runner 2049','Dune','Dune: Part Two','The Revenant','1917','Lawrence of Arabia','The Tree of Life','Roma','The Grand Budapest Hotel','In the Mood for Love','Hero','Crouching Tiger, Hidden Dragon','Mad Max: Fury Road','Portrait of a Lady on Fire','Barry Lyndon','Days of Heaven','The Assassination of Jesse James by the Coward Robert Ford','The Fall','The Batman','Life of Pi'],
