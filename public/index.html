@@ -115,13 +115,32 @@ body.light-mode .theme-toggle{background:#fff;color:#222}
 @media(max-width:700px){.modal .box{padding:24px 14px 55px}.detail{grid-template-columns:105px minmax(0,1fr);gap:15px;margin:35px auto}.detail h2{font-size:25px}.detail .rating-platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.media-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#watch .card{grid-template-columns:52px 1fr auto;gap:10px}#watch .poster{width:52px}#watch .card h3{font-size:12px}}
 
 .movie-news-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0 18px}.movie-news-tools input{flex:1;min-width:190px;background:#080808;color:#fff;border:1px solid #333;border-radius:24px;padding:11px 15px;font:12px inherit}.movie-news-tools button,.news-filter{background:#111;color:#aaa;border:1px solid #333;border-radius:22px;padding:9px 13px;font-size:10px;cursor:pointer}.news-filter.active,.movie-news-tools button:hover{background:#eee;color:#111;border-color:#eee}.news-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.news-filters::-webkit-scrollbar{display:none}.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.news-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:13px;min-height:122px;padding:12px;border:1px solid #292929;border-radius:12px;background:#0d0d0d;min-width:0}.news-card img{width:120px;height:100%;min-height:96px;max-height:130px;object-fit:cover;border-radius:8px;background:#181818}.news-card .news-source{font-size:9px;color:#d8b77a;letter-spacing:.5px;text-transform:uppercase}.news-card h3{font:15px/1.35 Georgia,serif;margin:7px 0;color:#eee}.news-card p{font-size:10px;line-height:1.5;color:#999;margin:0 0 7px}.news-card a{font-size:10px;color:#c7a56b;text-decoration:none}.news-date{font-size:9px;color:#777;margin:5px 0 8px}.news-status{font-size:10px;color:#888;margin:12px 0}.news-sources{font-size:10px;color:#777;line-height:1.7;margin:12px 0 0}.news-card .news-copy{min-width:0}@media(max-width:700px){.news-grid{grid-template-columns:1fr}.news-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px}.news-card img{width:104px;min-height:92px}.news-card h3{font-size:13px}.movie-news-tools input{min-width:130px}}
+</style><style id="cineverse-requested-polish">
+.craft-group{margin:28px 0 42px}.craft-group h3{font:23px 'Playfair Display',serif;margin:0 0 16px;color:#e8e2d7}
+.film-hook{font-size:10px;line-height:1.5;color:#aaa;margin:6px 0 0;min-height:30px}
+#boxOffice .boxoffice-figure{font-size:10px;line-height:1.5;color:#d8b77a;margin-top:6px}
+#boxoffice .card{background:linear-gradient(180deg,#0b0b0b,#050505);padding:7px;border:1px solid #242424;border-radius:12px}
+#boxoffice .card h3{font-size:14px}
+#annualYear{background:#101010;color:#eee;border:1px solid #383838;border-radius:8px;padding:10px 14px}
+#annual .card{max-width:100%}
+#movieNews{display:none}body.news-view #movieNews{display:block}
+body.news-view .wrap>section:not(#movieNews){display:none!important}body.news-view .wrap>.search-wrap{display:none!important}
+.shelf-collapsed>.card:nth-child(n+9){display:none}
+.shelf-more-wrap{display:flex;justify-content:center;margin:18px 0 0}.shelf-more{background:#101010;color:#ddd;border:1px solid #353535;border-radius:999px;padding:9px 18px;cursor:pointer}
+@media(max-width:700px){.craft-group h3{font-size:20px}.film-hook{font-size:9px}.craft-group .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#discover">Popular Movies</a><a href="#trending">Trending This Week</a><a href="#recommended">For You</a><a href="#boxoffice">Box Office</a><a href="#toprated">Top Rated</a><a href="#anticipated">Anticipated</a><a href="#tvshows">TV Shows</a><a href="#watchlist">Watchlist</a><a href="#movieNews" data-news-page>Movie News</a></nav>
 <div class="search-wrap"><div class="search"><input id="q" type="search" autocomplete="off" placeholder="Search movies, TV shows & subtitles…"><button class="btn" id="search">SEARCH</button></div><div class="discovery-toggle-row"><button type="button" id="advancedToggle" class="discovery-toggle" aria-expanded="false">＋ Advanced Discovery</button></div><div id="searchResults" class="search-results" role="listbox" aria-label="Search suggestions" hidden></div></div>
 <section id="discover"><div class="head"><div><div class="eyebrow">A place to begin</div><h2>Popular Movies</h2></div></div><div class="grid" id="movies"><div class="empty">Loading movies…</div></div></section>
-<section id="trending"><div class="eyebrow">What the world is watching</div><h2>Trending This Week</h2><div class="grid" id="trendingMovies"><div class="empty">Loading trending titles…</div></div></section><section id="tvshows"><div class="eyebrow">Stories made for the long form</div><h2>Popular TV Shows</h2><div class="grid" id="tvTitles"><div class="empty">Loading TV shows…</div></div></section><section id="recommended"><div class="eyebrow">Selected around your library</div><h2>Recommended For You</h2><p class="muted">Suggestions based on titles saved or marked watched on this device.</p><div class="grid" id="recommendations"><div class="empty">Add a title to your library to begin recommendations.</div></div></section><section id="filters"><div class="eyebrow">Explore by your own criteria</div><h2>Advanced Discovery</h2><div class="filter-bar"><select id="filterMedia"><option value="movie">Movies</option><option value="tv">TV Shows</option></select><select id="filterGenre"><option value="">All genres</option><option value="28">Action</option><option value="12">Adventure</option><option value="16">Animation</option><option value="35">Comedy</option><option value="80">Crime</option><option value="18">Drama</option><option value="14">Fantasy</option><option value="27">Horror</option><option value="9648">Mystery</option><option value="10749">Romance</option><option value="878">Science Fiction</option><option value="53">Thriller</option></select><input id="filterYear" type="number" min="1900" max="2100" placeholder="Release year"><select id="filterSort"><option value="popularity.desc">Most Popular</option><option value="vote_average.desc">Top Rated</option><option value="primary_release_date.desc">Newest First</option><option value="primary_release_date.asc">Oldest First</option></select><input id="filterRating" type="number" min="0" max="10" step="0.5" placeholder="Min rating"><select id="filterCountry"><option value="">Any country</option><option value="BD">Bangladesh</option><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="JP">Japan</option><option value="KR">South Korea</option><option value="FR">France</option></select><select id="filterLanguage"><option value="">Any language</option><option value="bn">Bengali</option><option value="en">English</option><option value="hi">Hindi</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="fr">French</option><option value="es">Spanish</option></select><div class="filter-actions"><button class="btn" id="applyFilters">FIND TITLES</button></div></div><div class="section-note">Country uses production/origin country; language uses original language metadata.</div><div class="grid" id="filterResults"><div class="empty">Choose filters to discover titles.</div></div></section><section id="hiddenGems"><div class="eyebrow">Beyond the obvious choices</div><h2>Hidden Gems</h2><p class="muted">Well-rated titles with a smaller audience footprint.</p><div class="grid" id="hiddenGemTitles"><div class="empty">Loading hidden gems…</div></div></section><section id="rankings"><div class="eyebrow">Our annual selection</div><h2 id="annualTitle">The Journal Selection — 2026</h2><p class="muted">A data-driven yearly selection ranked using audience ratings and vote confidence.</p><div class="grid" id="annual"><div class="empty">Loading annual selection…</div></div></section>
+<section id="trending"><div class="eyebrow">What the world is watching</div><h2>Trending This Week</h2><div class="grid" id="trendingMovies"><div class="empty">Loading trending titles…</div></div></section><section id="tvshows"><div class="eyebrow">Stories made for the long form</div><h2>Popular TV Shows</h2><div class="grid" id="tvTitles"><div class="empty">Loading TV shows…</div></div></section><section id="recommended"><div class="eyebrow">Selected around your library</div><h2>Recommended For You</h2><p class="muted">Suggestions based on titles saved or marked watched on this device.</p><div class="grid" id="recommendations"><div class="empty">Add a title to your library to begin recommendations.</div></div></section><section id="filters"><div class="eyebrow">Explore by your own criteria</div><h2>Advanced Discovery</h2><div class="filter-bar"><select id="filterMedia"><option value="movie">Movies</option><option value="tv">TV Shows</option></select><select id="filterGenre"><option value="">All genres</option><option value="28">Action</option><option value="12">Adventure</option><option value="16">Animation</option><option value="35">Comedy</option><option value="80">Crime</option><option value="18">Drama</option><option value="14">Fantasy</option><option value="27">Horror</option><option value="9648">Mystery</option><option value="10749">Romance</option><option value="878">Science Fiction</option><option value="53">Thriller</option></select><input id="filterYear" type="number" min="1900" max="2100" placeholder="Release year"><select id="filterSort"><option value="popularity.desc">Most Popular</option><option value="vote_average.desc">Top Rated</option><option value="primary_release_date.desc">Newest First</option><option value="primary_release_date.asc">Oldest First</option></select><input id="filterRating" type="number" min="0" max="10" step="0.5" placeholder="Min rating"><select id="filterCountry"><option value="">Any country</option><option value="BD">Bangladesh</option><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="JP">Japan</option><option value="KR">South Korea</option><option value="FR">France</option></select><select id="filterLanguage"><option value="">Any language</option><option value="bn">Bengali</option><option value="en">English</option><option value="hi">Hindi</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="fr">French</option><option value="es">Spanish</option></select><div class="filter-actions"><button class="btn" id="applyFilters">FIND TITLES</button></div></div><div class="section-note">Country uses production/origin country; language uses original language metadata.</div><div class="grid" id="filterResults"><div class="empty">Choose filters to discover titles.</div></div></section><section id="hiddenGems"><div class="eyebrow">Beyond the obvious choices</div><h2>Hidden Gems</h2><p class="muted">Well-rated titles with a smaller audience footprint.</p><div class="grid" id="hiddenGemTitles"><div class="empty">Loading hidden gems…</div></div></section><section id="rankings"><div class="eyebrow">Our annual selection</div><div class="head"><h2 id="annualTitle">The Journal Selection</h2><select id="annualYear" aria-label="Journal Selection year"></select></div><p class="muted">A data-driven yearly selection ranked using audience ratings and vote confidence.</p><div class="grid" id="annual"><div class="empty">Loading annual selection…</div></div></section>
+
+<section id="craftSelection"><div class="eyebrow">Beyond the score</div><h2>Films by Craft & Storytelling</h2><p class="muted">Curated selections celebrating the artistry behind exceptional cinema.</p>
+<div class="craft-group"><h3>Visuals & Cinematography</h3><div class="grid" id="craftVisuals"><div class="empty">Curating visual masterpieces…</div></div></div>
+<div class="craft-group"><h3>Sound & Music</h3><div class="grid" id="craftSound"><div class="empty">Curating unforgettable sound…</div></div></div>
+<div class="craft-group"><h3>Visual Effects (VFX)</h3><div class="grid" id="craftVfx"><div class="empty">Curating landmark visual effects…</div></div></div>
+<div class="craft-group"><h3>Story & Screenplay</h3><div class="grid" id="craftStory"><div class="empty">Curating outstanding writing…</div></div></div></section>
 <section id="criticallyAcclaimed"><div class="eyebrow">Strong audience consensus</div><h2>Critically Acclaimed</h2><div class="grid" id="criticallyTitles"><div class="empty">Loading acclaimed titles…</div></div></section><section id="boxoffice"><div class="eyebrow">Global theatrical performance</div><div class="head"><h2>Worldwide Box Office</h2><select id="boxOfficeYear" aria-label="Box office release year" style="background:#050505;color:var(--text);border:1px solid #292929;padding:10px;font:11px 'DM Sans',sans-serif"></select></div><div class="grid" id="boxOffice"><div class="empty">Loading box office…</div></div></section>
 <section id="toprated"><div class="eyebrow">Audience favourites</div><h2>Top Rated Movies</h2><div class="grid" id="topRated"><div class="empty">Loading top rated movies…</div></div></section><section id="topratedseries"><div class="eyebrow">Exceptional long-form storytelling</div><h2>Top Rated Series</h2><div class="grid" id="topRatedSeries"><div class="empty">Loading top rated series…</div></div></section>
 <section id="upcoming"><div class="eyebrow">The next stories to arrive</div><h2>Upcoming Movies</h2><div class="grid" id="upcomingMovies"><div class="empty">Loading upcoming movies…</div></div></section>
@@ -350,57 +369,111 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
 @media(max-width:700px){.site-header{min-height:76px!important}.site-header .brand{font-size:29px!important}.quick-nav a{font-size:11px!important;padding:10px 13px!important}.anticipated-controls{flex-wrap:wrap}.anticipated-controls select{flex:1;min-width:120px}}
 </style>
 <script id="cineverse-polish-script">
-(()=> {
+(()=>{
  const $=id=>document.getElementById(id);
- const shelfIds=['movies','trendingMovies','recommendations','tvTitles','hiddenGemTitles','annual','criticallyTitles','boxOffice','topRated','topRatedSeries','upcomingMovies','animeTitles'];
+ const shelfIds=['movies','trendingMovies','recommendations','tvTitles','hiddenGemTitles','criticallyTitles','boxOffice','topRated','topRatedSeries','upcomingMovies','animeTitles'];
+ const hookMap={
+ 'blade runner 2049':'A lonely replicant searches for truth in a world built on artificial memories.',
+ 'dune':'A young heir confronts destiny, power and survival on a desert planet.',
+ 'dune: part two':'A messianic uprising tests love, loyalty and the cost of prophecy.',
+ 'oppenheimer':'A brilliant physicist faces the moral weight of creating a world-changing weapon.',
+ 'interstellar':'A father crosses the cosmos in a desperate search for humanity’s future.',
+ 'avatar':'An outsider is torn between his mission and the world he learns to love.',
+ 'the dark knight':'A city’s fragile order collapses under a criminal who turns morality into a weapon.',
+ 'inception':'A thief enters dreams to plant an idea that may change everything.',
+ 'arrival':'A linguist discovers that understanding an alien language can transform time itself.',
+ 'parasite':'Two families collide in a sharp struggle over class, ambition and survival.',
+ 'whiplash':'An ambitious drummer is pushed toward greatness by an abusive mentor.',
+ 'the godfather':'A reluctant son is drawn into the family business of power and violence.',
+ 'spirited away':'A young girl must find courage in a mysterious world of spirits.',
+ 'mad max: fury road':'A desperate escape across a wasteland becomes a fight for freedom.',
+ '1917':'Two soldiers race across enemy territory to deliver a message that could save hundreds.',
+ 'gravity':'An astronaut fights isolation and impossible odds after disaster in orbit.',
+ 'blade runner':'A detective questions what makes someone human while hunting artificial people.',
+ 'the grand budapest hotel':'A hotel concierge and his protégé become entangled in theft and upheaval.',
+ 'everything everywhere all at once':'An overwhelmed laundromat owner faces infinite versions of her life.',
+ 'eternal sunshine of the spotless mind':'A fractured couple tries to erase the memories that still define them.'
+ };
+ function hookFor(title){
+  const t=String(title||'').toLowerCase();
+  for(const [k,v] of Object.entries(hookMap))if(t===k||t.startsWith(k+':'))return v;
+  if(/love|romance|heart/.test(t))return 'A relationship is tested by longing, change and the choices people make.';
+  if(/war|soldier|battle/.test(t))return 'Ordinary lives are caught in the human cost of conflict.';
+  if(/space|planet|galaxy|star/.test(t))return 'A journey beyond familiar worlds becomes a test of human limits.';
+  if(/memory|dream|mind|identity/.test(t))return 'A search for identity blurs the boundary between memory and reality.';
+  if(/murder|killer|detective|crime/.test(t))return 'A mystery exposes the hidden motives beneath ordinary appearances.';
+  if(/family|father|mother|son|daughter/.test(t))return 'A family is reshaped by loyalty, conflict and difficult truths.';
+  return 'A story about human choices, hidden motives and the consequences that follow.';
+ }
+ function decorate(root){
+  if(!root)return;
+  root.querySelectorAll('.card').forEach(card=>{
+   if(card.querySelector('.film-hook'))return;
+   const title=card.querySelector('h3')?.textContent||'';
+   const p=document.createElement('p');p.className='film-hook';p.textContent=hookFor(title);card.append(p);
+  });
+ }
  function installShelf(root){
-   if(!root||root.dataset.shelfReady||root.hidden)return;
-   const cards=[...root.children].filter(x=>x.classList.contains('card'));
-   if(cards.length<=8)return;
-   root.dataset.shelfReady='1';root.classList.add('shelf-collapsed');
-   const wrap=document.createElement('div');wrap.className='shelf-more-wrap';
-   const btn=document.createElement('button');btn.className='shelf-more';btn.type='button';btn.textContent='See More';
-   btn.addEventListener('click',()=>{const collapsed=root.classList.toggle('shelf-collapsed');btn.textContent=collapsed?'See More':'Show Less';});
-   wrap.append(btn);root.after(wrap);
+  if(!root||root.hidden)return;
+  const items=[...root.children].filter(x=>x.classList.contains('card'));
+  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
+  let wrap=root.nextElementSibling;
+  if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
+  wrap.innerHTML='';
+  if(items.length>8){const btn=document.createElement('button');btn.type='button';btn.className='shelf-more';btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};wrap.append(btn);}
  }
- const observer=new MutationObserver(()=>shelfIds.forEach(id=>installShelf($(id))));
- shelfIds.forEach(id=>installShelf($(id)));
+ const observer=new MutationObserver(()=>{shelfIds.forEach(id=>{const r=$(id);decorate(r);installShelf(r)});});
  observer.observe(document.body,{childList:true,subtree:true});
- const filter=$('filters'),searchWrap=document.querySelector('.search-wrap');
- if(filter&&searchWrap){searchWrap.append(filter);filter.classList.remove('discovery-open');$('advancedToggle')?.addEventListener('click',()=>{const open=filter.classList.toggle('discovery-open');$('advancedToggle').setAttribute('aria-expanded',String(open));$('advancedToggle').textContent=(open?'−':'＋')+' Advanced Discovery';});}
- // Keep Movie News as a dedicated view rather than another long homepage shelf.
- function setNewsView(){document.body.classList.toggle('news-view',location.hash==='#movieNews');}
- window.addEventListener('hashchange',setNewsView);setNewsView();
- // Remove the old standalone advanced-discovery navigation entry if any remains.
- document.querySelectorAll('.quick-nav a[href="#filters"]').forEach(a=>a.remove());
- // Box-office: allow All Time; show reported collection when TMDb includes it.
+ shelfIds.forEach(id=>{decorate($(id));installShelf($(id))});
+ // Advanced Discovery is a collapsible panel directly below search.
+ const filters=$('filters'),searchWrap=document.querySelector('.search-wrap');
+ if(filters&&searchWrap&&!searchWrap.contains(filters))searchWrap.append(filters);
+ $('advancedToggle')?.addEventListener('click',()=>{const open=filters.classList.toggle('discovery-open');$('advancedToggle').setAttribute('aria-expanded',String(open));$('advancedToggle').textContent=(open?'−':'＋')+' Advanced Discovery';filters.scrollIntoView({behavior:'smooth',block:'nearest'});});
+ // Dedicated Movie News page and reliable back navigation.
+ function syncNews(){document.body.classList.toggle('news-view',location.hash==='#movieNews');}
+ window.addEventListener('hashchange',syncNews);syncNews();
+ document.querySelectorAll('[data-news-page]').forEach(a=>a.addEventListener('click',()=>{location.hash='movieNews';syncNews()}));
+ // Journal Selection: selector covers the current year and four previous years.
+ const annual=$('annual'),yearSelect=$('annualYear');
+ async function loadAnnualYear(y){
+  if(!annual)return;
+  annual.innerHTML='<div class="empty">Loading Journal Selection '+y+'…</div>';
+  try{const d=await api('/api/discover?kind=annual&year='+y+'&page=1');const items=(d.results||[]).map(m=>({...m,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};cards('annual',items,'No ranked titles available for '+y+'.');decorate(annual);installShelf(annual);}
+  catch(e){annual.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }
+ if(yearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)yearSelect.add(new Option(y,y));yearSelect.value=String(now);yearSelect.onchange=()=>loadAnnualYear(yearSelect.value);loadAnnualYear(now);}
+ // All-Time and yearly worldwide box office, with explicit worldwide revenue labels.
  const boxYear=$('boxOfficeYear');
- if(boxYear&&!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All Time','all'),0);
- if(boxYear){boxYear.addEventListener('change',e=>{e.stopImmediatePropagation();if(boxYear.value==='all')loadAllTimeBoxOffice();else loadBoxOffice();},true);}
- async function loadAllTimeBoxOffice(){
-   const root=$('boxOffice');root.innerHTML='<div class="empty">Loading all-time worldwide box office…</div>';
-   try{const d=await api('/api/discover?kind=box-office');const items=(d.results||[]).map(x=>({...x,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('boxOffice',items,'No all-time box-office records found.');await enrichBoxOffice(items.slice(0,8));}
-   catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+ async function loadBoxOfficeSelection(){
+  const year=boxYear?.value||'all',root=$('boxOffice');if(!root)return;
+  root.innerHTML='<div class="empty">Loading '+(year==='all'?'all-time':'')+' worldwide box office…</div>';
+  try{
+   const d=await api('/api/discover?kind=box-office'+(year==='all'?'':'&year='+encodeURIComponent(year)));
+   const items=(d.results||[]).map(x=>({...x,media_type:'movie'}));
+   cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('boxOffice',items,'No reported box-office records found.');
+   await Promise.all(items.slice(0,8).map(async m=>{try{const t=await api('/api/title?id='+m.id+'&media=movie');const card=root.querySelector('[data-id="'+m.id+'"]');if(card&&t.revenue){const n=document.createElement('div');n.className='boxoffice-figure';n.textContent='Worldwide gross · $'+Number(t.revenue).toLocaleString('en-US');card.append(n)}}catch(_){}}));
+   decorate(root);installShelf(root);
+  }catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
  }
- async function enrichBoxOffice(items){
-   const root=$('boxOffice');await Promise.all(items.map(async m=>{try{const d=await api('/api/title?id='+m.id+'&media=movie');const card=root.querySelector('[data-id="'+m.id+'"]');if(!card||!d.revenue)return;const line=document.createElement('div');line.className='boxoffice-figure';line.textContent='Worldwide: </html>+Number(d.revenue).toLocaleString();card.append(line);}catch(_){}}));
+ if(boxYear){if(!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All-Time','all'),0);boxYear.value='all';boxYear.onchange=loadBoxOfficeSelection;loadBoxOfficeSelection();}
+ // Add a See More control to each month shelf in Most Anticipated.
+ const anticipatedObserver=new MutationObserver(()=>document.querySelectorAll('#anticipatedGroups .grid').forEach(installShelf));
+ const ag=$('anticipatedGroups');if(ag)anticipatedObserver.observe(ag,{childList:true,subtree:true});
+ // Curated craft collections: 20 titles per discipline, selected for their craft.
+ const collections={
+ craftVisuals:['Blade Runner 2049','Dune','Dune: Part Two','The Revenant','1917','Lawrence of Arabia','The Tree of Life','Roma','The Grand Budapest Hotel','In the Mood for Love','Hero','Crouching Tiger, Hidden Dragon','Mad Max: Fury Road','Portrait of a Lady on Fire','Barry Lyndon','Days of Heaven','The Assassination of Jesse James by the Coward Robert Ford','The Fall','The Batman','Life of Pi'],
+ craftSound:['Dune','Oppenheimer','Interstellar','Whiplash','The Sound of Metal','Baby Driver','A Quiet Place','Blade Runner 2049','Dunkirk','The Zone of Interest','Amadeus','Once','La La Land','Birdman','Gravity','The Social Network','Apocalypse Now','2001: A Space Odyssey','The Conversation','The Lord of the Rings: The Fellowship of the Ring'],
+ craftVfx:['Avatar','Avatar: The Way of Water','Interstellar','Gravity','The Matrix','Jurassic Park','Inception','Blade Runner 2049','Dune','Dune: Part Two','Everything Everywhere All at Once','Life of Pi','Mad Max: Fury Road','The Lord of the Rings: The Return of the King','District 9','Ex Machina','Children of Men','Terminator 2: Judgment Day','King Kong','The Abyss'],
+ craftStory:['The Dark Knight','Inception','Parasite','12 Angry Men','The Godfather','The Godfather Part II','Pulp Fiction','Eternal Sunshine of the Spotless Mind','Arrival','The Social Network','Memento','The Shawshank Redemption','There Will Be Blood','No Country for Old Men','The Truman Show','A Separation','Chinatown','Before Sunrise','Her','Everything Everywhere All at Once']
+ };
+ async function loadCurated(id,titles){
+  const root=$(id);if(!root)return;const results=await Promise.all(titles.map(async title=>{try{const d=await api('/api/search?q='+encodeURIComponent(title));return (d.results||[]).find(x=>x.media_type==='movie'&&((x.title||'').toLowerCase()===title.toLowerCase()))||(d.results||[]).find(x=>x.media_type==='movie')}catch(_){return null}}));
+  const seen=new Set(),items=results.filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({...x,media_type:'movie'}));
+  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards(id,items,'This collection is being updated.');decorate(root);installShelf(root);
  }
- const boxObserver=new MutationObserver(()=>{const root=$('boxOffice');if(!root)return;const cardsNow=[...root.querySelectorAll('.card')].slice(0,8);cardsNow.forEach(card=>{if(card.dataset.revenueChecked)return;card.dataset.revenueChecked='1';const id=card.dataset.id;api('/api/title?id='+id+'&media=movie').then(d=>{if(!d.revenue)return;const line=document.createElement('div');line.className='boxoffice-figure';line.textContent='Worldwide: 
- // Fetch a full, separate series ranking; don't mix TV ratings into the movie list.
- (async()=>{try{const d=await api('/api/discover?kind=top-rated&media=tv');const a=(d.results||[]).map(x=>({...x,media_type:'tv'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('topRatedSeries',a,'No top-rated series found.');}catch(e){if($('topRatedSeries'))$('topRatedSeries').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}})();
- // Journal Selection: show distinct yearly shelves for the current year and two preceding years.
- (async()=>{const root=$('annual');if(!root)return;const current=new Date().getFullYear();const years=[current,current-1,current-2];const groups=await Promise.all(years.map(async y=>{try{const d=await api('/api/discover?kind=annual&year='+y);return {year:y,items:d.results||[]};}catch(_){return {year:y,items:[]};}}));root.innerHTML=groups.map(g=>'<div class="annual-year"><h3 style="font:23px Playfair Display,serif;margin:20px 0 14px">The Journal Selection — '+g.year+'</h3><div class="grid annual-year-grid" data-year="'+g.year+'">'+(g.items.length?g.items.map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,4)+' <span class="gold">★ '+Number(m.vote_average||0).toFixed(1)+'</span></div></article>').join(''):'<div class="empty">No ranked releases for '+g.year+'.</div>')+'</div></div>').join('');root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,card.dataset.media));root.querySelectorAll('.annual-year-grid').forEach(installShelf);})();
- // Anticipated releases: retrieve three future years and group by calendar month.
- let anticipatedData=[];
- (async()=>{const root=$('anticipatedGroups');if(!root)return;root.innerHTML='<div class="empty">Loading 2027–2029 release calendar…</div>';
- const years=[2027,2028,2029];const results=await Promise.all(years.map(async year=>{try{const d=await api('/api/discover?kind=filtered&media=movie&year='+year+'&sort=popularity.desc');return (d.results||[]).map(m=>({...m,media_type:'movie',_year:year}));}catch(_){return [];}}));
- anticipatedData=results.flat();renderAnticipated();})();
- function renderAnticipated(){const root=$('anticipatedGroups');if(!root)return;const y=$('anticipatedYear')?.value||'all',mo=$('anticipatedMonth')?.value||'all';const items=anticipatedData.filter(m=>(y==='all'||String(m._year)===y)&&(mo==='all'||String(Number((m.release_date||'').slice(5,7)))===mo));if(!items.length){root.innerHTML='<div class="empty">No matching release dates are listed yet. TMDb schedules can change.</div>';return;}
- const months=Array.from({length:12},(_,i)=>i+1);root.innerHTML=[...new Set(items.map(x=>x._year))].sort().map(year=>'<div class="anticipated-year-group"><h3>'+year+'</h3>'+months.map(month=>{const list=items.filter(x=>x._year===year&&Number((x.release_date||'').slice(5,7))===month);if(!list.length)return '';return '<div class="anticipated-month"><h4>'+new Date(2000,month-1,1).toLocaleString('en',{month:'long'})+'</h4><div class="grid">'+list.slice(0,8).map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,10)+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')+'</div></div>';}).join('')+'</div>').join('');
- root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,'movie'));
- }
- $('anticipatedYear')?.addEventListener('change',renderAnticipated);$('anticipatedMonth')?.addEventListener('change',renderAnticipated);
- // Keep the original Watchlist date-added data intact; diary is intentionally unchanged.
+ Object.entries(collections).forEach(([id,titles])=>loadCurated(id,titles));
+ // Hooks on all existing and newly rendered cards, without changing Critically Acclaimed selection.
+ document.querySelectorAll('.quick-nav a[href="#filters"]').forEach(a=>a.remove());
 })();
 </script>
 <script id="cineverse-expanded-rankings">
@@ -413,22 +486,4 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  }
  await Promise.all([fetchRanked('movie','topRated'),fetchRanked('tv','topRatedSeries')]);
 })();
-</script></body></html>+Number(d.revenue).toLocaleString();card.append(line);}).catch(()=>{});});});boxObserver.observe($('boxOffice'),{childList:true,subtree:true});
- // Fetch a full, separate series ranking; don't mix TV ratings into the movie list.
- (async()=>{try{const d=await api('/api/discover?kind=top-rated&media=tv');const a=(d.results||[]).map(x=>({...x,media_type:'tv'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('topRatedSeries',a,'No top-rated series found.');}catch(e){if($('topRatedSeries'))$('topRatedSeries').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}})();
- // Journal Selection: show distinct yearly shelves for the current year and two preceding years.
- (async()=>{const root=$('annual');if(!root)return;const current=new Date().getFullYear();const years=[current,current-1,current-2];const groups=await Promise.all(years.map(async y=>{try{const d=await api('/api/discover?kind=annual&year='+y);return {year:y,items:d.results||[]};}catch(_){return {year:y,items:[]};}}));root.innerHTML=groups.map(g=>'<div class="annual-year"><h3 style="font:23px Playfair Display,serif;margin:20px 0 14px">The Journal Selection — '+g.year+'</h3><div class="grid annual-year-grid" data-year="'+g.year+'">'+(g.items.length?g.items.map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,4)+' <span class="gold">★ '+Number(m.vote_average||0).toFixed(1)+'</span></div></article>').join(''):'<div class="empty">No ranked releases for '+g.year+'.</div>')+'</div></div>').join('');root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,card.dataset.media));root.querySelectorAll('.annual-year-grid').forEach(installShelf);})();
- // Anticipated releases: retrieve three future years and group by calendar month.
- let anticipatedData=[];
- (async()=>{const root=$('anticipatedGroups');if(!root)return;root.innerHTML='<div class="empty">Loading 2027–2029 release calendar…</div>';
- const years=[2027,2028,2029];const results=await Promise.all(years.map(async year=>{try{const d=await api('/api/discover?kind=filtered&media=movie&year='+year+'&sort=popularity.desc');return (d.results||[]).map(m=>({...m,media_type:'movie',_year:year}));}catch(_){return [];}}));
- anticipatedData=results.flat();renderAnticipated();})();
- function renderAnticipated(){const root=$('anticipatedGroups');if(!root)return;const y=$('anticipatedYear')?.value||'all',mo=$('anticipatedMonth')?.value||'all';const items=anticipatedData.filter(m=>(y==='all'||String(m._year)===y)&&(mo==='all'||String(Number((m.release_date||'').slice(5,7)))===mo));if(!items.length){root.innerHTML='<div class="empty">No matching release dates are listed yet. TMDb schedules can change.</div>';return;}
- const months=Array.from({length:12},(_,i)=>i+1);root.innerHTML=[...new Set(items.map(x=>x._year))].sort().map(year=>'<div class="anticipated-year-group"><h3>'+year+'</h3>'+months.map(month=>{const list=items.filter(x=>x._year===year&&Number((x.release_date||'').slice(5,7))===month);if(!list.length)return '';return '<div class="anticipated-month"><h4>'+new Date(2000,month-1,1).toLocaleString('en',{month:'long'})+'</h4><div class="grid">'+list.slice(0,8).map(m=>'<article class="card" data-id="'+m.id+'" data-media="movie"><div class="poster">'+poster(m)+'</div><h3>'+esc(m.title||m.name)+'</h3><div class="meta">'+(m.release_date||'').slice(0,10)+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')+'</div></div>';}).join('')+'</div>').join('');
- root.querySelectorAll('.card').forEach(card=>card.onclick=()=>detail(card.dataset.id,'movie'));
- }
- $('anticipatedYear')?.addEventListener('change',renderAnticipated);$('anticipatedMonth')?.addEventListener('change',renderAnticipated);
- // Keep the original Watchlist date-added data intact; diary is intentionally unchanged.
-})();
-</script>
-</body></html>
+</script></body></html>
