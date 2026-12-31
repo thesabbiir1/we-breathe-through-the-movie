@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const kind = String(req.query.kind || "annual");
   const media = String(req.query.media || "movie").toLowerCase();
   if (!["movie", "tv"].includes(media)) return res.status(400).json({ error: "Unsupported media type" });
-  const allowed = ["annual", "box-office", "top-rated", "anticipated", "hidden-gems", "critically-acclaimed", "filtered"];
+  const allowed = ["annual", "box-office", "top-rated", "anticipated", "hidden-gems", "critically-acclaimed", "filtered", "tv-category", "now-playing"];
   if (!allowed.includes(kind)) return res.status(400).json({ error: "Unsupported discovery category" });
 
   const year = Number(req.query.year || new Date().getUTCFullYear());
@@ -21,6 +21,31 @@ export default async function handler(req, res) {
     include_adult: false,
     sort_by: String(req.query.sort || "popularity.desc")
   };
+  let endpoint = `discover/${media}`;
+
+  if (kind === "tv-category") {
+    if (media !== "tv") return res.status(400).json({ error: "TV categories require media=tv" });
+    const category = String(req.query.category || "popular").toLowerCase();
+    const tvCategories = ["popular", "trending", "top-rated", "airing-today", "on-the-air", "upcoming"];
+    if (!tvCategories.includes(category)) return res.status(400).json({ error: "Unsupported TV category" });
+    switch (category) {
+      case "popular": endpoint = "tv/popular"; break;
+      case "trending": endpoint = "trending/tv/week"; break;
+      case "top-rated": endpoint = "tv/top_rated"; break;
+      case "airing-today": endpoint = "tv/airing_today"; break;
+      case "on-the-air": endpoint = "tv/on_the_air"; break;
+      case "upcoming":
+        endpoint = "discover/tv";
+        Object.assign(params, { "first_air_date.gte": today, sort_by: "first_air_date.asc", include_null_first_air_dates: false });
+        break;
+    }
+  }
+
+  if (kind === "now-playing") {
+    if (media !== "movie") return res.status(400).json({ error: "Now Playing is available for movies only" });
+    endpoint = "movie/now_playing";
+    params.region = "BD";
+  }
 
   if (kind === "annual") Object.assign(params, { sort_by: "vote_average.desc", [dateField + ".gte"]: `${year}-01-01`, [dateField + ".lte"]: year === new Date().getUTCFullYear() ? today : `${year}-12-31`, "vote_count.gte": 50 });
   if (kind === "box-office") {
@@ -58,11 +83,11 @@ export default async function handler(req, res) {
   if (req.query.language) params.with_original_language = String(req.query.language).slice(0, 8);
 
   try {
-    const response = await tmdbFetch(`discover/${media}`, params, key);
+    const response = await tmdbFetch(endpoint, params, key);
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Discovery failed" });
     res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
-    return res.status(200).json({ results: data.results || [], page: data.page, total_pages: data.total_pages, year, kind, media });
+    return res.status(200).json({ results: (data.results || []).map(item => ({ ...item, media_type: media })), page: data.page, total_pages: data.total_pages, year, kind, media });
   } catch {
     return res.status(502).json({ error: "Could not reach TMDb" });
   }
