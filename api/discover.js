@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     }
   }
   if (kind === "top-rated" || kind === "critically-acclaimed") Object.assign(params, { sort_by: "vote_average.desc", "vote_count.gte": kind === "critically-acclaimed" ? 500 : 1000 });
-  if (kind === "anticipated") Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today, "vote_count.gte": 5 });
+  if (kind === "anticipated") { Object.assign(params, { sort_by: "popularity.desc", [dateField + ".gte"]: today }); if (req.query.year) { params[dateField + ".lte"] = `${year}-12-31`; params[dateField + ".gte"] = `${Math.max(year, Number(today.slice(0,4)))}-01-01`; } }
   if (kind === "hidden-gems") Object.assign(params, { sort_by: "vote_average.desc", "vote_average.gte": 7, "vote_count.gte": 100, "vote_count.lte": 1500 });
   if (kind === "filtered") {
     if (req.query.genre) params.with_genres = String(req.query.genre).slice(0, 80);
