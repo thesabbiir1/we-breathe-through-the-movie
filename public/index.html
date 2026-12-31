@@ -1185,28 +1185,61 @@ const content=document.getElementById('content');if(content){const observer=new 
  #content .detail-actions button{flex:1 1 130px;min-width:0;font-size:9px;padding:10px}
 }
 </style>
+<style id="cineverse-director-cast-verified">
+#content .cine-people-panel{margin:18px 0 22px;padding:16px;border:1px solid #343434;background:#0b0b0b}
+#content .cine-people-panel .eyebrow{margin-bottom:8px;color:#c5a878;font-size:10px;letter-spacing:2px}
+#content .cine-director-name{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#f0eee9;padding:0;font:600 17px Georgia,serif;cursor:pointer;text-align:left}
+#content .cine-people-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#content .cine-person-link{border:1px solid #3a3a3a;background:#111;color:#ddd;padding:8px 11px;font-size:11px;cursor:pointer}
+#content .cine-person-link:hover,#content .cine-director-name:hover{color:#d8b77a;border-color:#b99a67}
+#content .cine-person-role{display:block;margin-top:4px;color:#999;font-size:10px}
+</style>
 <script id="cineverse-phase1-director-credit">
-(()=> {
+(()=>{
  const previous=window.detail;
  if(typeof previous!=='function')return;
  window.detail=async function(id,media='movie'){
   await previous(id,media);
-  const movie=window.cineverseCurrentTitle||window.cache?.[id];
-  const root=document.querySelector('#content .detail');
-  if(!movie||!root)return;
-  const crew=movie.credits?.crew||[];
-  const director=crew.find(person=>person.job==='Director')||crew.find(person=>person.department==='Directing');
-  const existing=root.querySelector('.cine-director-credit');
-  if(existing)existing.remove();
+  const movie=window.cineverseCurrentTitle;
+  const detailRoot=document.querySelector('#content .detail');
+  if(!movie||!detailRoot)return;
+  detailRoot.querySelector('.cine-people-panel')?.remove();
+  const crew=Array.isArray(movie.credits?.crew)?movie.credits.crew:[];
+  const directors=crew.filter(p=>p.job==='Director'||p.department==='Directing');
+  const director=directors.find(p=>p.job==='Director')||directors[0]||null;
+  const cast=Array.isArray(movie.credits?.cast)?movie.credits.cast:[];
+  const panel=document.createElement('section');
+  panel.className='cine-people-panel';
+  const directorLabel=document.createElement('div');
+  directorLabel.className='eyebrow';
+  directorLabel.textContent='DIRECTOR';
+  panel.appendChild(directorLabel);
   if(director){
-   const panel=document.createElement('div');
-   panel.className='cine-director-credit';
-   panel.innerHTML='<span class="label">DIRECTED BY</span><strong></strong>';
-   panel.querySelector('strong').textContent=director.name||'Not listed';
-   const castSection=root.querySelector('#visionCastSection');
-   const column=root.querySelector(':scope > div:last-child');
-   (castSection||column)?.insertBefore(panel,castSection||column.firstChild);
+   const name=document.createElement('button');
+   name.type='button';name.className='cine-director-name';
+   name.textContent=director.name||'Director information';
+   name.addEventListener('click',()=>{if(typeof window.openPerson==='function')window.openPerson(director.id)});
+   panel.appendChild(name);
+   const role=document.createElement('span');role.className='cine-person-role';role.textContent='Director · TMDb';
+   panel.appendChild(role);
+  }else{
+   const missing=document.createElement('p');missing.textContent='Director credit is not listed by TMDb for this title.';
+   panel.appendChild(missing);
   }
+  const castLabel=document.createElement('div');castLabel.className='eyebrow';castLabel.style.marginTop='18px';castLabel.textContent='CAST · SELECT A NAME TO VIEW PROFILE & FILMOGRAPHY';panel.appendChild(castLabel);
+  const list=document.createElement('div');list.className='cine-people-list';
+  cast.slice(0,12).forEach(person=>{
+   const button=document.createElement('button');button.type='button';button.className='cine-person-link';
+   button.textContent=person.name||'Cast member';
+   button.addEventListener('click',()=>{if(typeof window.openPerson==='function')window.openPerson(person.id)});
+   list.appendChild(button);
+  });
+  if(!cast.length){const missing=document.createElement('p');missing.textContent='Cast information is not available from TMDb for this title.';list.appendChild(missing);}
+  panel.appendChild(list);
+  const castSection=detailRoot.querySelector('#visionCastSection');
+  const rightColumn=detailRoot.querySelector(':scope > div:last-child');
+  if(castSection?.parentNode)castSection.parentNode.insertBefore(panel,castSection);
+  else rightColumn?.insertBefore(panel,rightColumn.firstChild);
  };
 })();
 </script>
