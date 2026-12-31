@@ -512,6 +512,54 @@ body>.wrap,.wrap{background:transparent!important}
  .grid:not(#watch){grid-template-columns:repeat(5,minmax(0,1fr))!important;column-gap:8px!important;row-gap:16px!important}
 }
 </style>
+
+<style id="cineverse-responsive-shelf-layout">
+/* Responsive catalogue: eight across on desktop, three across on phones. */
+@media(min-width:1001px){
+  .wrap section .grid,.anticipated-year-group .grid,.craft-group .grid{
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    gap:22px 13px!important;
+  }
+}
+@media(min-width:701px) and (max-width:1000px){
+  .wrap section .grid,.anticipated-year-group .grid,.craft-group .grid{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:19px 11px!important;
+  }
+}
+@media(max-width:700px){
+  .wrap section .grid,.anticipated-year-group .grid,.craft-group .grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:17px 9px!important;
+  }
+  .wrap section .card h3,.anticipated-year-group .card h3,.craft-group .card h3{
+    font-size:11px!important;line-height:1.35;white-space:normal;
+  }
+}
+.shelf-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;margin:0 0 22px;
+}
+.shelf-head-copy{min-width:0;flex:1}
+.shelf-head .eyebrow{margin-bottom:5px}
+.shelf-head h2,.shelf-head h3{margin:0}
+.shelf-head .head{width:100%;margin:0}
+.shelf-head .head>div{min-width:0}
+.shelf-see-more{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #3a3a3a;background:#0d0d0d;color:#eee;border-radius:999px;
+  padding:9px 15px;font:600 10px 'DM Sans',sans-serif;letter-spacing:.5px;
+  cursor:pointer;transition:border-color .2s,background .2s,color .2s;
+}
+.shelf-see-more:hover{border-color:#c7a56b;color:#c7a56b;background:#15120d}
+.shelf-more-wrap{display:none!important}
+@media(max-width:700px){
+  .shelf-head{margin-bottom:15px;gap:8px}
+  .shelf-head h2{font-size:23px}
+  .shelf-head h3{font-size:19px}
+  .shelf-see-more{padding:8px 11px;font-size:9px}
+}
+</style>
 </head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
@@ -1003,7 +1051,90 @@ const content=document.getElementById('content');if(content){const observer=new 
  });
  nav.hidden=true;
 })();
-</script></body></html>+Number(m.budget).toLocaleString():'Not reported'],['Box office',m.revenue?'const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
+</script>
+<script id="cineverse-responsive-shelf-controller">
+(()=>{
+ const excluded=new Set(['watch','watched','diaryList','similarTitles','personFilms']);
+ const isShelf=root=>root instanceof HTMLElement&&!excluded.has(root.id)&&
+   !root.closest('.modal,#watchlist,#watched,#diary,#content,.awards-grid');
+ function getContainer(root){
+   return root.closest('.anticipated-year-group,.craft-group')||root.closest('section');
+ }
+ function buildHeader(root,container){
+   if(!container)return null;
+   let header=container.querySelector(':scope > .shelf-head');
+   if(header)return header;
+   const title=container.querySelector(':scope > .head h2,:scope > h2,:scope > h3');
+   if(!title)return null;
+   const existingHead=title.closest('.head');
+   header=document.createElement('div');header.className='shelf-head';
+   const copy=document.createElement('div');copy.className='shelf-head-copy';
+   if(existingHead&&existingHead.parentElement===container){
+     existingHead.classList.add('shelf-original-head');
+     header.append(existingHead);
+   }else{
+     const eyebrow=title.previousElementSibling;
+     if(eyebrow?.classList.contains('eyebrow'))copy.append(eyebrow);
+     copy.append(title);header.append(copy);
+   }
+   const grid=root;
+   container.insertBefore(header,grid);
+   return header;
+ }
+ function update(root){
+   if(!isShelf(root))return;
+   const cards=[...root.children].filter(el=>el.classList.contains('card'));
+   if(!cards.length)return;
+   const container=getContainer(root);
+   const header=buildHeader(root,container);
+   if(!header)return;
+   root.classList.add('cineverse-shelf-grid');
+   const expanded=root.dataset.cineverseExpanded==='1';
+   root.classList.toggle('shelf-collapsed',!expanded&&cards.length>8);
+   let button=header.querySelector(':scope > .shelf-see-more');
+   if(cards.length>8){
+     if(!button){
+       button=document.createElement('button');button.type='button';
+       button.className='shelf-see-more';button.setAttribute('aria-expanded','false');
+       header.append(button);
+       button.addEventListener('click',()=>{
+         root.dataset.cineverseExpanded=root.dataset.cineverseExpanded==='1'?'0':'1';
+         update(root);
+       });
+     }
+     button.textContent=expanded?'Show Less ↑':'See More →';
+     button.setAttribute('aria-expanded',String(expanded));
+   }else if(button)button.remove();
+ }
+ function scan(scope=document){
+   scope.querySelectorAll?.('.wrap section .grid,.anticipated-year-group .grid,.craft-group .grid').forEach(update);
+ }
+ scan();
+ const pageObserver=new MutationObserver(records=>{
+   for(const record of records){
+     for(const node of record.addedNodes){
+       if(node.nodeType!==1)continue;
+       if(node.matches?.('.grid'))update(node);
+       scan(node);
+     }
+   }
+ });
+ pageObserver.observe(document.body,{childList:true,subtree:true});
+ const gridObserver=new MutationObserver(records=>{
+   for(const record of records)update(record.target);
+ });
+ function attach(){
+   document.querySelectorAll('.wrap section .grid,.anticipated-year-group .grid,.craft-group .grid').forEach(root=>{
+     if(root.dataset.cineverseObserver==='1')return;
+     root.dataset.cineverseObserver='1';gridObserver.observe(root,{childList:true});
+     update(root);
+   });
+ }
+ attach();
+ new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body></html>+Number(m.budget).toLocaleString():'Not reported'],['Box office',m.revenue?'const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
 document.getElementById('markWatched').onclick=()=>{let a=get('watched');if(a.some(x=>x.id===m.id))a=a.filter(x=>x.id!==m.id);else a=[{id:m.id,title,media_type:media,poster_path:m.poster_path,release_date:release,vote_average:m.vote_average},...a];put('watched',a);document.getElementById('markWatched').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHED':'MARK AS WATCHED';render();loadRecommendations()};
 document.getElementById('toggle').onclick=()=>{let a=get('watchlist');if(a.some(x=>x.id===m.id)){a=a.filter(x=>x.id!==m.id)}else{a=[{...m,plannedDate:document.getElementById('plannedDate').value},...a]}put('watchlist',a);document.getElementById('toggle').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHLIST':'ADD TO WATCHLIST';render()};
 document.getElementById('save').onclick=()=>{let a=get('diary').filter(x=>x.id!==m.id);a.unshift({id:m.id,title,media_type:media,year:release.slice(0,4),rating:document.getElementById('rating').value===''?null:Number(document.getElementById('rating').value),note:document.getElementById('note').value,date:new Date().toISOString().slice(0,10)});put('diary',a);render();document.getElementById('modal').classList.remove('show')};
