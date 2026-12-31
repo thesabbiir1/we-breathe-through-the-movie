@@ -529,9 +529,16 @@ body>.wrap,.wrap{background:transparent!important}
 }
 @media(max-width:700px){
   .wrap section .grid,.anticipated-year-group .grid,.craft-group .grid{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:17px 9px!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:12px 7px!important;
   }
+  /* Phones: show ten cards as two rows before See More. */
+  .wrap section .grid.shelf-collapsed>.card:nth-child(n+11),
+  .anticipated-year-group .grid.shelf-collapsed>.card:nth-child(n+11),
+  .craft-group .grid.shelf-collapsed>.card:nth-child(n+11){display:none!important}
+  .wrap section .grid.shelf-collapsed>.card:nth-child(-n+10),
+  .anticipated-year-group .grid.shelf-collapsed>.card:nth-child(-n+10),
+  .craft-group .grid.shelf-collapsed>.card:nth-child(-n+10){display:block!important}
   .wrap section .card h3,.anticipated-year-group .card h3,.craft-group .card h3{
     font-size:11px!important;line-height:1.35;white-space:normal;
   }
@@ -1090,9 +1097,10 @@ const content=document.getElementById('content');if(content){const observer=new 
    if(!header)return;
    root.classList.add('cineverse-shelf-grid');
    const expanded=root.dataset.cineverseExpanded==='1';
-   root.classList.toggle('shelf-collapsed',!expanded&&cards.length>7);
+   const visibleLimit=window.matchMedia('(max-width:700px)').matches?10:7;
+   root.classList.toggle('shelf-collapsed',!expanded&&cards.length>visibleLimit);
    let button=header.querySelector(':scope > .shelf-see-more');
-   if(cards.length>7){
+   if(cards.length>visibleLimit){
      if(!button){
        button=document.createElement('button');button.type='button';
        button.className='shelf-see-more';button.setAttribute('aria-expanded','false');
