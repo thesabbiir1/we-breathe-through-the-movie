@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000"><title>Cineverse</title>
+<meta name="theme-color" content="#000000">
+<meta name="description" content="CINEVERSE — discover films and television, explore cinema, and keep your personal movie library.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/cineverse-icon.svg">
+<link rel="apple-touch-icon" href="/cineverse-icon.svg"><title>Cineverse</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap');
 :root{--bg:#000000;--panel:#080808;--text:#f5f5f5;--muted:#969696;--line:#202020;--gold:#c6a56a;--gold-soft:#a98950;--green:#b7a27c}
@@ -531,4 +535,12 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
 </script>
 <script id="cineverse-local-profile">
 (()=>{const $=id=>document.getElementById(id),key='cineverse_local_profile';let photoData='';const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}};const show=()=>{const p=read(),btn=$('profileButton');if(p){btn.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="">':'')+p.name;['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="">':'<div class="profile-preview">◉</div>')+'<span><strong>'+p.name.replace(/[&<>"']/g,'')+'</strong><small>@'+p.username.replace(/^@/,'').replace(/[&<>"']/g,'')+'</small></span>'})}else{btn.textContent='Create Profile';['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML='<span class="muted">Create a local profile to personalise your Watchlist and Movie Diary.</span>'})}};const open=()=>{const p=read();$('profileHeading').textContent=p?'Edit your profile':'Create your profile';$('profileName').value=p?.name||'';$('profileUsername').value=p?.username||'';photoData=p?.photo||'';$('profilePreview').innerHTML=photoData?'<img src="'+photoData+'" alt="Profile preview">':'';$('profileModal').classList.add('show');$('profileModal').setAttribute('aria-hidden','false')};$('profileButton').onclick=open;$('closeProfile').onclick=()=>{$('profileModal').classList.remove('show');$('profileModal').setAttribute('aria-hidden','true')};$('profilePhoto').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Choose an image file.');const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement('canvas'),size=256,scale=Math.min(size/img.width,size/img.height);canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#111';ctx.fillRect(0,0,size,size);ctx.drawImage(img,(size-img.width*scale)/2,(size-img.height*scale)/2,img.width*scale,img.height*scale);photoData=canvas.toDataURL('image/jpeg',.78);$('profilePreview').innerHTML='<img src="'+photoData+'" alt="Profile preview">';URL.revokeObjectURL(url)};img.src=url};$('saveProfile').onclick=()=>{const name=$('profileName').value.trim(),username=$('profileUsername').value.trim().replace(/^@/,'');if(!name||!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){alert('Enter your name and a username (3–24 letters, numbers, dots, _ or -).');return}try{localStorage.setItem(key,JSON.stringify({name,username,photo:photoData}));show();$('profileModal').classList.remove('show');$('profileModal').setAttribute('aria-hidden','true')}catch(_){alert('Profile picture is too large. Please choose a smaller image.')}};show();if(!read())open();})();
-</script></body></html>
+</script>
+<script id="cineverse-pwa-registration">
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('CINEVERSE offline support unavailable:', error));
+  });
+}
+</script>
+</body></html>
