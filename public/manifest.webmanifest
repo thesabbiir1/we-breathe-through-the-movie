@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "CINEVERSE",
+  "short_name": "CINEVERSE",
+  "description": "Discover films and television. Explore cinema. Keep your personal movie library.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["entertainment", "movies"],
+  "icons": [
+    {
+      "src": "/cineverse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
