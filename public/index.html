@@ -1662,6 +1662,86 @@ document.addEventListener('submit',e=>{const form=e.target.closest('.diary-edit'
 window.addEventListener('storage',e=>{if(['wbm_watchlist','wbm_watched','wbm_diary'].includes(e.key))window.render()});window.render()})();
 </script>
 
+
+<style id="cineverse-movie-detail-light-mode-conflict-fix">
+/* Movie detail is always presented in Cineverse's intended dark reading theme.
+   This prevents light-mode variables from producing a white canvas with pale text. */
+#modal,
+#modal.show,
+#modal .box,
+body.light-mode #modal,
+body.light-mode #modal.show,
+body.light-mode #modal .box {
+  --bg:#000000 !important;
+  --panel:#0b0b0b !important;
+  --text:#eeeae2 !important;
+  --muted:#aaa69e !important;
+  --line:#302d28 !important;
+  background:#000000 !important;
+  background-color:#000000 !important;
+  color:#eeeae2 !important;
+}
+#modal .detail,
+#modal .detail *,
+body.light-mode #modal .detail,
+body.light-mode #modal .detail * {
+  text-shadow:none !important;
+}
+#modal .detail h1,
+#modal .detail h2,
+#modal .detail h3,
+#modal .detail h4,
+#modal .detail strong,
+body.light-mode #modal .detail h1,
+body.light-mode #modal .detail h2,
+body.light-mode #modal .detail h3,
+body.light-mode #modal .detail h4 {
+  color:#f2eee6 !important;
+  opacity:1 !important;
+}
+#modal .detail p,
+#modal .detail li,
+#modal .detail .meta,
+#modal .detail small,
+body.light-mode #modal .detail p,
+body.light-mode #modal .detail li,
+body.light-mode #modal .detail .meta,
+body.light-mode #modal .detail small {
+  color:#c2beb6 !important;
+  opacity:1 !important;
+}
+#modal .detail .eyebrow,
+#modal .detail .vision-section-title,
+body.light-mode #modal .detail .eyebrow,
+body.light-mode #modal .detail .vision-section-title {
+  color:#d6b77e !important;
+  opacity:1 !important;
+}
+#modal .detail a,
+body.light-mode #modal .detail a {
+  color:#d6b77e !important;
+  opacity:1 !important;
+}
+#modal .detail input,
+#modal .detail textarea,
+body.light-mode #modal .detail input,
+body.light-mode #modal .detail textarea {
+  background:#101010 !important;
+  color:#f2eee6 !important;
+  border-color:#45413a !important;
+}
+#modal .detail input::placeholder,
+#modal .detail textarea::placeholder {
+  color:#99948a !important;
+  opacity:1 !important;
+}
+#modal .detail .rating-platforms > div,
+body.light-mode #modal .detail .rating-platforms > div {
+  background:#0d0d0d !important;
+  color:#f2eee6 !important;
+  border-color:#39342b !important;
+}
+</style>
 </body></html>
 <style id="cineverse-search-results-contrast-fix">
 /* Keep search suggestions crisp and readable on the pure-black interface. */
@@ -1672,4 +1752,105 @@ window.addEventListener('storage',e=>{if(['wbm_watchlist','wbm_watched','wbm_dia
 .search-result .sr-title:visited{color:#f2f2f2!important;opacity:1!important}
 .search-result .sr-title:hover,.search-result .sr-title:focus-visible{color:#e2c48f!important;outline:none}
 .search-result .sr-meta{color:#aaa!important}
+</style>
+
+
+<style id="cineverse-movie-detail-visibility-fix">
+/* Movie detail contrast repair — preserve Cineverse's pure-black / warm-gold identity. */
+#content .cine-detail-hero,
+#content .cine-detail-hero .cine-detail-copy,
+#content .detail,
+#content .detail > div:last-child,
+#content .detail section,
+#content .detail section > * {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#content .cine-detail-hero h1,
+#content .detail h2,
+#content .detail .vision-section-title,
+#content .detail section h2 {
+  display: block !important;
+  color: #f4f1eb !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none;
+}
+#content .cine-detail-hero h1 {
+  color: #fff !important;
+  text-shadow: 0 3px 24px #000 !important;
+  overflow-wrap: anywhere;
+}
+#content .detail .eyebrow,
+#content .detail section .eyebrow {
+  color: #d6b77e !important;
+  opacity: 1 !important;
+}
+#content .detail p,
+#content .detail p b,
+#content .detail .meta {
+  color: #c9c6bf !important;
+  opacity: 1 !important;
+}
+#content .detail p b {
+  color: #f0e6d3 !important;
+}
+#content .vision-release-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+#content .vision-release-grid > div {
+  min-width: 0;
+  border-bottom: 1px solid #34302a !important;
+}
+#content .vision-release-grid > div > span,
+#content .vision-release-grid > div > small {
+  display: block !important;
+  color: #b8ad9a !important;
+  font-size: 10px !important;
+  line-height: 1.5;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  opacity: 1 !important;
+}
+#content .vision-release-grid > div > strong {
+  display: block !important;
+  color: #f3eee5 !important;
+  font-size: 15px !important;
+  font-weight: 550 !important;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  opacity: 1 !important;
+}
+#content .detail .rating-platforms {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+}
+#content .detail .rating-platforms > div {
+  min-width: 0;
+  background: #0d0d0d !important;
+  border: 1px solid #39342b !important;
+  border-radius: 12px !important;
+  color: #f4f1eb !important;
+}
+#content .detail .rating-platforms > div > div:first-child {
+  color: #f4f1eb !important;
+  opacity: 1 !important;
+}
+#content .detail .rating-platforms > div a {
+  color: #d6b77e !important;
+  opacity: 1 !important;
+}
+#content .detail .rating-platforms > div span {
+  color: #aaa39a !important;
+}
+@media (max-width: 600px) {
+  #content .vision-release-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 16px !important;
+  }
+  #content .vision-release-grid > div > strong { font-size: 13px !important; }
+  #content .detail .rating-platforms {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
 </style>
