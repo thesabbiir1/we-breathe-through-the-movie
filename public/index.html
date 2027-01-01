@@ -636,7 +636,28 @@ body>.wrap,.wrap{background:transparent!important}
 const IMG='https://image.tmdb.org/t/p/w500';let cache={};let providerCountry='BD';
 const get=(k)=>JSON.parse(localStorage.getItem('wbm_'+k)||'[]'),put=(k,v)=>localStorage.setItem('wbm_'+k,JSON.stringify(v));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(path){let r=await fetch(path);let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
+async function api(path){
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),18000);
+  try{
+   const response=await fetch(path,{method:'GET',cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json'},signal:controller.signal});
+   const raw=await response.text();
+   let data={};try{data=raw?JSON.parse(raw):{}}catch{throw new Error('The server returned an invalid response ('+response.status+').')}
+   if(!response.ok)throw new Error(data.error||('Request failed ('+response.status+').'));
+   clearTimeout(timeout);
+   return data;
+  }catch(error){
+   lastError=error;
+   if(error.name!=='AbortError'&&error.name!=='TypeError'&&attempt===2)break;
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  }finally{clearTimeout(timeout)}
+ }
+ if(lastError?.name==='AbortError')throw new Error('The request timed out. Please try again.');
+ if(lastError?.name==='TypeError')throw new Error('Network connection interrupted. Tap refresh to retry.');
+ throw lastError||new Error('Could not load data. Please try again.');
+}
 function poster(m){return m.poster_path?`<img loading="lazy" src="${IMG+m.poster_path}" alt="">`:'<div class="empty">No poster</div>'}
 function cards(el,arr,empty){
  const root=document.getElementById(el);if(!root)return;
@@ -823,7 +844,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
  // Add an explicit back-to-top experience when the detail overlay is open.
  const theme=$('themeToggle');
  const setTheme=light=>{document.body.classList.toggle('light-mode',light);localStorage.setItem('cineverse-theme',light?'light':'dark');if(theme)theme.textContent=light?'Switch to Pure Black':'Switch to Light Mode'};
- setTheme(localStorage.getItem('cineverse-theme')==='light');
+ localStorage.setItem('cineverse-theme','dark');setTheme(false);
  if(theme)theme.onclick=()=>setTheme(!document.body.classList.contains('light-mode'));
  // Persist add date and default planned date when watchlist is changed.
  const watchToggle=$('toggle');
@@ -1107,8 +1128,13 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
 </script>
 <script id="cineverse-pwa-registration">
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('CINEVERSE offline support unavailable:', error));
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      await registration.update();
+    } catch (error) {
+      console.warn('CINEVERSE offline support unavailable:', error);
+    }
   });
 }
 </script>
