@@ -1404,4 +1404,48 @@ const content=document.getElementById('content');if(content){const observer=new 
 })();
 </script>
 
+
+<style id="cineverse-mobile-nav-visibility-fix">
+/* Keep the icon navigation readable on the pure-black theme */
+.quick-nav{
+ background:#000!important;
+ background-color:#000!important;
+ border-bottom:1px solid #242424!important;
+}
+.quick-nav a[data-main-tab]{
+ background:#080808!important;
+ color:#c9c9c9!important;
+ border:1px solid #292929!important;
+}
+.quick-nav a[data-main-tab] .main-nav-icon{color:#bdbdbd!important;stroke:currentColor!important}
+.quick-nav a[data-main-tab] span{color:#bdbdbd!important}
+.quick-nav a[data-main-tab].active{
+ background:#17130d!important;
+ color:#d9bd8b!important;
+ border-color:#8d744b!important;
+}
+.quick-nav a[data-main-tab].active .main-nav-icon,
+.quick-nav a[data-main-tab].active span{color:#e2c48f!important}
+.quick-nav .profile-button{background:#101010!important;color:#eee!important;border-color:#393939!important}
+</style>
+<script id="cineverse-discover-navigation-fix">
+(()=>{
+ const nav=document.getElementById('sectionSubnav');
+ if(!nav)return;
+ nav.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="#filters"]');
+  if(!link)return;
+  event.preventDefault();
+  const filters=document.getElementById('filters');
+  const toggle=document.getElementById('advancedToggle');
+  if(!filters)return;
+  filters.classList.add('discovery-open');
+  toggle?.setAttribute('aria-expanded','true');
+  if(toggle)toggle.textContent='− Advanced Discovery';
+  history.replaceState(null,'','#filters');
+  filters.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+})();
+</script>
+
 </body></html>
