@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/cineverse-icon.svg">
 <link rel="apple-touch-icon" href="/cineverse-icon.svg"><title>Cineverse</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap');
 :root{--bg:#000000;--panel:#080808;--text:#f5f5f5;--muted:#969696;--line:#202020;--gold:#c6a56a;--gold-soft:#a98950;--green:#b7a27c}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
@@ -1016,15 +1016,49 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  'eternal sunshine of the spotless mind':'A fractured couple tries to erase the memories that still define them.'
  };
  function hookFor(title){
-  const t=String(title||'').toLowerCase();
-  for(const [k,v] of Object.entries(hookMap))if(t===k||t.startsWith(k+':'))return v;
-  if(/love|romance|heart/.test(t))return 'A relationship is tested by longing, change and the choices people make.';
-  if(/war|soldier|battle/.test(t))return 'Ordinary lives are caught in the human cost of conflict.';
-  if(/space|planet|galaxy|star/.test(t))return 'A journey beyond familiar worlds becomes a test of human limits.';
-  if(/memory|dream|mind|identity/.test(t))return 'A search for identity blurs the boundary between memory and reality.';
-  if(/murder|killer|detective|crime/.test(t))return 'A mystery exposes the hidden motives beneath ordinary appearances.';
-  if(/family|father|mother|son|daughter/.test(t))return 'A family is reshaped by loyalty, conflict and difficult truths.';
-  return 'A story about human choices, hidden motives and the consequences that follow.';
+  const t=String(title||'').trim().toLowerCase().replace(/\\s+/g,' ');
+  const curated={
+   'interstellar':'Across the silence of the universe, love remains a force beyond measurement.',
+   'the dark knight':'A city learns that justice can demand a price no hero should have to pay.',
+   'inception':'The mind can build a world from a single idea—and lose itself inside it.',
+   'parasite':'When survival becomes a competition, the walls between people begin to disappear.',
+   'whiplash':'The pursuit of greatness asks a dangerous question: what are we willing to sacrifice?',
+   'the godfather':'Power may protect a family, yet quietly become the thing that destroys it.',
+   'spirited away':'Growing up begins when the familiar world no longer tells us who to be.',
+   'arrival':'To understand another life is to discover that time itself can change its meaning.',
+   'blade runner 2049':'If memories can be made, what makes the life built upon them any less real?',
+   'oppenheimer':'The greatest human discoveries can leave behind the heaviest moral questions.',
+   'eternal sunshine of the spotless mind':'Even when memory fades, the heart keeps traces of what changed it.',
+   'the shawshank redemption':'Hope survives in places where the world has forgotten how to look.',
+   'fight club':'When identity is built from possessions, the self can become the first casualty.',
+   'the matrix':'Freedom begins with the courage to question the reality everyone accepts.',
+   'good will hunting':'The hardest truths are often the ones that ask us to let ourselves be loved.',
+   'the truman show':'A life chosen by others is still a life waiting to be reclaimed.',
+   'everything everywhere all at once':'Among infinite possibilities, meaning is made by the choices we make here.',
+   'mad max: fury road':'In a world ruled by control, survival becomes an act of reclaiming freedom.',
+   'gravity':'When everything familiar falls away, the will to live becomes its own universe.',
+   'the grand budapest hotel':'Even as the world changes, dignity can remain an act of quiet resistance.'
+  };
+  if(curated[t])return curated[t];
+  const themes=[
+   'Every choice leaves a mark on the person we become.',
+   'Sometimes the truth costs more than the illusion it replaces.',
+   'The past may shape a life, but it does not have to decide its ending.',
+   'Power reveals character long before it changes the world.',
+   'What we fear losing often tells us what matters most.',
+   'A search for meaning can change the meaning of everything.',
+   'The line between courage and sacrifice is rarely easy to see.',
+   'No one escapes change; we only choose what it makes of us.',
+   'Beneath every certainty lies a question waiting to be asked.',
+   'The most difficult journey is often the one that leads us back to ourselves.'
+  ];
+  let hash=0;for(let i=0;i<t.length;i++)hash=(hash*31+t.charCodeAt(i))>>>0;
+  if(/space|star|planet|galaxy|alien|future|robot|time|dune|matrix/.test(t))return themes[(hash+5)%themes.length];
+  if(/love|heart|romance|wedding|kiss|eternal|before sunrise/.test(t))return themes[(hash+4)%themes.length];
+  if(/war|soldier|battle|king|queen|empire|avenger|spider|batman|superman/.test(t))return themes[(hash+6)%themes.length];
+  if(/crime|murder|killer|detective|revenge|heist|godfather|joker/.test(t))return themes[(hash+1)%themes.length];
+  if(/family|father|mother|son|daughter|home/.test(t))return themes[(hash+2)%themes.length];
+  return themes[hash%themes.length];
  }
  function decorate(root){
   if(!root)return;
@@ -1854,3 +1888,34 @@ body.light-mode #modal .detail .rating-platforms > div {
   }
 }
 </style>
+
+<style id="cineverse-editorial-identity-v1">
+/* Editorial identity: visible wordmark, Baskerville-inspired titles, readable film hooks. */
+.site-header{min-height:96px!important;padding:25px 0 18px!important;justify-content:center!important}
+.site-header .brand{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#f5f2ec!important;-webkit-text-fill-color:#f5f2ec!important;
+ font-family:'DM Sans',sans-serif!important;font-size:clamp(27px,4vw,38px)!important;
+ font-weight:700!important;letter-spacing:.24em!important;line-height:1.2!important;
+ text-align:center!important;text-shadow:0 0 22px rgba(255,255,255,.12)!important;
+}
+.grid .card h3,.card h3{
+ font-family:'Libre Baskerville','Baskerville','Times New Roman',serif!important;
+ font-weight:700!important;letter-spacing:-.25px!important;line-height:1.38!important;
+}
+.grid .card .film-hook,.card .film-hook{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;
+ overflow:hidden!important;min-height:0!important;margin:8px 0 0!important;
+ color:#b9b5ad!important;font-family:'DM Sans',sans-serif!important;
+ font-size:10px!important;font-style:italic!important;line-height:1.65!important;
+ letter-spacing:.05px!important;
+}
+.cineverse-light .grid .card .film-hook,.cineverse-light .card .film-hook{color:#625e57!important}
+@media(max-width:650px){
+ .site-header{min-height:84px!important;padding:20px 0 14px!important}
+ .site-header .brand{font-size:25px!important;letter-spacing:.19em!important}
+ .grid .card h3,.card h3{font-size:13px!important;line-height:1.4!important}
+ .grid .card .film-hook,.card .film-hook{font-size:9px!important;line-height:1.55!important}
+}
+</style>
+
