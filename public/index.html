@@ -1141,38 +1141,126 @@ if ('serviceWorker' in navigator) {
 <script id="cineverse-awards-subtitles-controller">
 (()=> {
  const tabs=[...document.querySelectorAll("[data-award-tab]")];
- const cards=[...document.querySelectorAll("#awardDirectory article")];
+ const directory=document.getElementById("awardDirectory");
+ const cards=[...directory.querySelectorAll("article")];
  const year=document.getElementById("awardYear");
  const note=document.getElementById("awardYearNote");
  const notice=document.getElementById("awardDataNotice");
+ if(!tabs.length||!year||!notice)return;
  for(let y=2026;y>=1929;y--){const o=document.createElement("option");o.value=y;o.textContent=y;year.append(o)}
- let kind="all";
+ year.value="2026";
  const labels={all:"All Awards",film:"Film Awards",tv:"TV Awards",festivals:"Film Festivals",winners:"Award Winners",nominees:"Nominees",stats:"Award Statistics"};
- function draw(){
+ const awards=[
+  {award:"Academy Awards",kind:"film",source:"https://www.oscars.org/oscars/ceremonies/2026",categories:[
+   ["Best Picture","One Battle after Another",["Bugonia","F1","Frankenstein","Hamnet","Marty Supreme","The Secret Agent","Sentimental Value","Sinners","Train Dreams"]],
+   ["Actor in a Leading Role","Michael B. Jordan — Sinners",["Timothée Chalamet — Marty Supreme","Leonardo DiCaprio — One Battle after Another","Ethan Hawke — Blue Moon","Wagner Moura — The Secret Agent"]],
+   ["Actress in a Leading Role","Jessie Buckley — Hamnet",["Rose Byrne — If I Had Legs I'd Kick You","Kate Hudson — Song Sung Blue","Renate Reinsve — Sentimental Value","Emma Stone — Bugonia"]],
+   ["Actor in a Supporting Role","Sean Penn — One Battle after Another",["Benicio Del Toro — One Battle after Another","Jacob Elordi — Frankenstein","Delroy Lindo — Sinners","Stellan Skarsgård — Sentimental Value"]],
+   ["Actress in a Supporting Role","Amy Madigan — Weapons",["Elle Fanning — Sentimental Value","Inga Ibsdotter Lilleaas — Sentimental Value","Wunmi Mosaku — Sinners","Teyana Taylor — One Battle after Another"]],
+   ["Directing","Paul Thomas Anderson — One Battle after Another",["Chloé Zhao — Hamnet","Josh Safdie — Marty Supreme","Joachim Trier — Sentimental Value","Ryan Coogler — Sinners"]],
+   ["Animated Feature Film","KPop Demon Hunters",["Arco","Elio","Little Amélie or the Character of Rain","Zootopia 2"]],
+   ["International Feature Film","Sentimental Value — Norway",["The Secret Agent — Brazil","It Was Just an Accident — France","Sirāt — Spain","The Voice of Hind Rajab — Tunisia"]],
+   ["Cinematography","Autumn Durald Arkapaw — Sinners",["Dan Laustsen — Frankenstein","Darius Khondji — Marty Supreme","Michael Bauman — One Battle after Another","Adolpho Veloso — Train Dreams"]],
+   ["Film Editing","Andy Jurgensen — One Battle after Another",["Stephen Mirrione — F1","Ronald Bronstein & Josh Safdie — Marty Supreme","Olivier Bugge Coutté — Sentimental Value","Michael P. Shawver — Sinners"]],
+   ["Original Score","Ludwig Göransson — Sinners",["Jerskin Fendrix — Bugonia","Alexandre Desplat — Frankenstein","Max Richter — Hamnet","Jonny Greenwood — One Battle after Another"]],
+   ["Original Song","Golden — KPop Demon Hunters",["Dear Me — Diane Warren: Relentless","I Lied To You — Sinners","Sweet Dreams Of Joy — Viva Verdi!","Train Dreams — Train Dreams"]]
+  ]},
+  {award:"EE BAFTA Film Awards",kind:"film",source:"https://www.bafta.org/awards/film/?award-year=2026",categories:[
+   ["Best Film","One Battle After Another",["Hamnet","Marty Supreme","Sentimental Value","Sinners"]],
+   ["Director","Paul Thomas Anderson — One Battle After Another",["Yorgos Lanthimos — Bugonia","Chloé Zhao — Hamnet","Josh Safdie — Marty Supreme","Joachim Trier — Sentimental Value","Ryan Coogler — Sinners"]],
+   ["Leading Actress","Jessie Buckley — Hamnet",["Rose Byrne — If I Had Legs I'd Kick You","Kate Hudson — Song Sung Blue","Chase Infiniti — One Battle After Another","Renate Reinsve — Sentimental Value","Emma Stone — Bugonia"]],
+   ["Leading Actor","Robert Aramayo — I Swear",["Timothée Chalamet — Marty Supreme","Leonardo DiCaprio — One Battle After Another","Ethan Hawke — Blue Moon","Michael B. Jordan — Sinners","Jesse Plemons — Bugonia"]],
+   ["Supporting Actress","Wunmi Mosaku — Sinners",["Odessa A’zion — Marty Supreme","Inga Ibsdotter Lilleaas — Sentimental Value","Carey Mulligan — The Ballad of Wallis Island","Teyana Taylor — One Battle After Another","Emily Watson — Hamnet"]],
+   ["Supporting Actor","Sean Penn — One Battle After Another",["Benicio del Toro — One Battle After Another","Jacob Elordi — Frankenstein","Paul Mescal — Hamnet","Peter Mullan — I Swear","Stellan Skarsgård — Sentimental Value"]],
+   ["Original Screenplay","Sinners",["I Swear","Marty Supreme","The Secret Agent","Sentimental Value"]],
+   ["Adapted Screenplay","One Battle After Another",["The Ballad of Wallis Island","Bugonia","Hamnet","Pillion"]]
+  ]},
+  {award:"Primetime Emmy Awards",kind:"tv",source:"https://www.televisionacademy.com/awards/nominees-winners/2026/",categories:[
+   ["Outstanding Drama Series","The Pitt",[]],
+   ["Outstanding Comedy Series","Widow’s Bay",[]],
+   ["Outstanding Lead Actor in a Drama Series","Noah Wyle — The Pitt",[]],
+   ["Outstanding Lead Actress in a Drama Series","Rhea Seehorn — Pluribus",[]],
+   ["Outstanding Lead Actor in a Comedy Series","Matthew Rhys — Widow’s Bay",[]],
+   ["Outstanding Lead Actress in a Comedy Series","Jean Smart — Hacks",[]],
+   ["Outstanding Supporting Actor in a Comedy Series","Stephen Root — Widow’s Bay",[]],
+   ["Outstanding Supporting Actress in a Comedy Series","Kate O’Flynn — Widow’s Bay",[]],
+   ["Outstanding Reality Competition Program","The Traitors",[]]
+  ]}
+ ];
+ const dataBox=document.createElement("div");dataBox.id="awardResults";dataBox.className="award-results";directory.insertAdjacentElement("afterend",dataBox);
+ const sourceLink=(url,label)=>'<a class="award-source-link" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+ let kind="all";
+ function cardLink(card){
+  const title=card.querySelector("h3")?.textContent?.trim();
+  const match=awards.find(a=>a.award===title);
+  if(!match)return;
+  card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label","Open "+title+" 2026 results");
+  const open=()=>{kind="winners";year.value="2026";tabs.forEach(t=>t.classList.toggle("active",t.dataset.awardTab===kind));draw(match.award)};
+  card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+ }
+ cards.forEach(cardLink);
+ function renderResults(selectedAwards,mode){
+  dataBox.innerHTML="";
+  if(!selectedAwards.length){dataBox.innerHTML='<p class="award-empty">No verified records are currently available for this award and ceremony year. Try 2026 or open the official archive link above.</p>';return}
+  selectedAwards.forEach(a=>{
+   const section=document.createElement("section");section.className="award-result-group";
+   const h=document.createElement("h3");h.textContent=a.award+" · 2026";section.append(h);
+   const grid=document.createElement("div");grid.className="award-result-grid";
+   a.categories.forEach(([category,winner,nominees])=>{
+    const item=document.createElement("article");item.className="award-result-card";
+    const title=document.createElement("h4");title.textContent=category;item.append(title);
+    if(mode!=="nominees"){
+     const badge=document.createElement("span");badge.className="award-winner-badge";badge.textContent="WINNER";item.append(badge);
+     const winnerText=document.createElement("p");winnerText.className="award-winner-name";winnerText.textContent=winner;item.append(winnerText);
+    }else{
+     const badge=document.createElement("span");badge.className="award-winner-badge";badge.textContent="WINNER";item.append(badge);
+     const winnerText=document.createElement("p");winnerText.className="award-winner-name";winnerText.textContent=winner;item.append(winnerText);
+     if(nominees.length){const sub=document.createElement("p");sub.className="award-nominee-label";sub.textContent="OTHER NOMINEES";item.append(sub);const ul=document.createElement("ul");nominees.forEach(n=>{const li=document.createElement("li");li.textContent=n;ul.append(li)});item.append(ul)}
+     else {const sub=document.createElement("p");sub.className="award-nominee-label";sub.textContent="Official nominee list available at source";item.append(sub)}
+    }
+    grid.append(item);
+   });
+   section.append(grid);section.insertAdjacentHTML("beforeend",sourceLink(a.source,"Official "+a.award+" results"));dataBox.append(section);
+  });
+ }
+ function draw(focusAward=null){
+  const y=Number(year.value);
   const directoryMode=["all","film","tv","festivals"].includes(kind);
   cards.forEach(card=>{card.hidden=!directoryMode||(kind!=="all"&&card.dataset.kind!==kind)});
-  note.textContent=labels[kind]+" · Ceremony year "+year.value+".";
-  notice.hidden=directoryMode;
-  if(!directoryMode){
-   const messages={
-    winners:"Verified winner records are not connected yet. No winner data is being invented.",
-    nominees:"Verified nominee records are not connected yet. No nominee data is being invented.",
-    stats:"Award statistics require a verified historical results dataset. Statistics are not estimated or fabricated."
-   };
-   notice.textContent=messages[kind]||"Verified award records are not available yet.";
-  }else{
-   notice.textContent="Awards directory only. Verified year-specific winners and nominees are not yet connected; CINEVERSE will not display invented results.";
+  note.textContent=labels[kind]+" · Ceremony year "+y+".";
+  notice.hidden=false;dataBox.hidden=directoryMode;
+  if(directoryMode){
+   notice.textContent="Select an award card to open its verified 2026 results. Ceremony archives and results are linked to their official sources.";
+   return;
+  }
+  dataBox.hidden=false;
+  if(y!==2026){
+   notice.textContent="Verified CINEVERSE result records are currently loaded for 2026 only. Other years are not guessed or fabricated.";
+   dataBox.innerHTML='<p class="award-empty">No verified CINEVERSE records are loaded for '+y+'. Choose 2026 to view available results.</p>';
+   return;
+  }
+  if(kind==="winners"||kind==="nominees"){
+   const selected=focusAward?awards.filter(a=>a.award===focusAward):awards;
+   notice.textContent="Verified 2026 winners"+(kind==="nominees"?" and available nominees":"")+" · "+selected.length+" award bodies. Coverage is limited to the categories shown; see official sources for complete lists.";
+   renderResults(selected,kind);
+  }else if(kind==="stats"){
+   const all=awards.flatMap(a=>a.categories.map(c=>({award:a.award,kind:a.kind,category:c[0],winner:c[1]})));
+   const film=all.filter(x=>x.kind==="film").length,tv=all.filter(x=>x.kind==="tv").length;
+   const counts={};all.forEach(x=>{const title=x.winner.split(" — ").pop();counts[title]=(counts[title]||0)+1});
+   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+   dataBox.innerHTML='<div class="award-stats-grid"><article><b>'+all.length+'</b><span>Verified category records</span></article><article><b>'+awards.length+'</b><span>Award organisations</span></article><article><b>'+film+'</b><span>Film categories</span></article><article><b>'+tv+'</b><span>TV categories</span></article></div><h3>Most awarded titles in loaded categories</h3><ol class="award-stats-list">'+top.map(x=>'<li><span>'+x[0]+'</span><b>'+x[1]+'</b></li>').join("")+'</ol><p class="award-empty">Statistics are calculated only from the verified categories currently loaded in CINEVERSE; they are not a complete industry-wide tally.</p>';
+   notice.textContent="2026 statistics · calculated from CINEVERSE's verified loaded records.";
   }
  }
  tabs.forEach(button=>button.addEventListener("click",()=>{kind=button.dataset.awardTab;tabs.forEach(item=>item.classList.toggle("active",item===button));draw()}));
- year.addEventListener("change",draw);
+ year.addEventListener("change",()=>draw());
  draw();
  const sources=[["SubDL","Bangla priority · broad movie and TV coverage","https://subdl.com/"],["OpenSubtitles","Bangla and multilingual subtitle library","https://www.opensubtitles.com/en/search/subtitles"],["SubtitleVideo","Bengali subtitle search","https://www.subtitlevideo.com/bengali-subtitles-download.php"],["Podnapisi","Multilingual search and release filters","https://www.podnapisi.net/"],["Addic7ed","TV episode-focused community","https://www.addic7ed.com/"],["TVsubtitles","TV series and episode archive","https://www.tvsubtitles.net/"],["YIFY Subtitles","Movie release-specific archive","https://yifysubtitles.ch/"]];
  const box=document.getElementById("subtitleSources");
- sources.forEach((value,index)=>{const a=document.createElement("a");a.className="subtitle-source";a.href=value[2];a.target="_blank";a.rel="noopener noreferrer";a.innerHTML='<em>#'+(index+1)+' · '+(index<3?'BANGLA PRIORITY':'GENERAL')+'</em><b>'+value[0]+'</b><small>'+value[1]+'</small>';box.append(a)});
- function search(){const q=document.getElementById("subtitleQuery").value.trim(),language=document.getElementById("subtitleLanguage").value;if(!q){document.getElementById("subtitleQuery").focus();return}const encoded=encodeURIComponent(q);window.open("https://subdl.com/search/"+encoded,"_blank","noopener");window.open("https://www.opensubtitles.com/en/search/subtitles?query="+encoded+(language==="all"?"":"&languages="+language),"_blank","noopener");if(language==="ben")window.open("https://www.subtitlevideo.com/bengali-subtitles-download.php","_blank","noopener")}
- document.getElementById("subtitleSearchBtn").addEventListener("click",search);
- document.getElementById("subtitleQuery").addEventListener("keydown",event=>{if(event.key==="Enter")search()});
+ if(box&&!box.children.length)sources.forEach((value,index)=>{const a=document.createElement("a");a.className="subtitle-source";a.href=value[2];a.target="_blank";a.rel="noopener noreferrer";a.innerHTML='<em>#'+(index+1)+' · '+(index<3?'BANGLA PRIORITY':'GENERAL')+'</em><b>'+value[0]+'</b><small>'+value[1]+'</small>';box.append(a)});
+ function search(){const q=document.getElementById("subtitleQuery")?.value.trim(),language=document.getElementById("subtitleLanguage")?.value;if(!q){document.getElementById("subtitleQuery")?.focus();return}const encoded=encodeURIComponent(q);window.open("https://subdl.com/search/"+encoded,"_blank","noopener");window.open("https://www.opensubtitles.com/en/search/subtitles?query="+encoded+(language==="all"?"":"&languages="+language),"_blank","noopener");if(language==="ben")window.open("https://www.subtitlevideo.com/bengali-subtitles-download.php","_blank","noopener")}
+ document.getElementById("subtitleSearchBtn")?.addEventListener("click",search);
+ document.getElementById("subtitleQuery")?.addEventListener("keydown",event=>{if(event.key==="Enter")search()});
 })();</script><script id="cineverse-cinematic-controller">
 (()=>{const root=document.getElementById('cineverseHero');if(!root)return;let items=[],index=0,timer=null;const $=id=>document.getElementById(id),img=p=>p?'https://image.tmdb.org/t/p/original'+p:'';function draw(){if(!items.length)return;const m=items[index],title=m.title||m.name||'Untitled';root.querySelector('.cine-hero-bg').style.backgroundImage=m.backdrop_path?'url("'+img(m.backdrop_path)+'")':(m.poster_path?'url("'+img(m.poster_path)+'")':'none');$('cineHeroTitle').textContent=title;$('cineHeroMeta').textContent=[(m.release_date||m.first_air_date||'').slice(0,4),m.vote_average?'★ '+Number(m.vote_average).toFixed(1)+'/10':''].filter(Boolean).join('  ·  ');$('cineHeroOverview').textContent=m.overview||'Discover the story, cast and details behind this film.';$('cineHeroIndex').textContent=String(index+1).padStart(2,'0');$('cineHeroTotal').textContent=String(items.length).padStart(2,'0');$('cineHeroDots').innerHTML=items.map((x,i)=>'<button type="button" class="'+(i===index?'active':'')+'" aria-label="Show featured movie '+(i+1)+'" data-slide="'+i+'"></button>').join('');$('cineHeroDots').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.slide);draw();restart()});$('cineHeroExplore').onclick=()=>window.detail&&window.detail(m.id,'movie')}
 function move(n){if(!items.length)return;index=(index+n+items.length)%items.length;draw()}function restart(){clearInterval(timer);timer=setInterval(()=>move(1),7000)}$('cineHeroPrev').onclick=()=>{move(-1);restart()};$('cineHeroNext').onclick=()=>{move(1);restart()};root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
@@ -1508,4 +1596,30 @@ input::placeholder,textarea::placeholder{color:#999!important;opacity:1}
 button:disabled{opacity:.55}
 </style>
 
+
+<style id="cineverse-awards-results-ui">
+.awards-page #awardDirectory article[role=button]{cursor:pointer;transition:border-color .2s,transform .2s}
+.awards-page #awardDirectory article[role=button]:hover,.awards-page #awardDirectory article[role=button]:focus-visible{border-color:#c4a36b;transform:translateY(-2px);outline:none}
+.award-results{display:grid;gap:22px;margin:22px 0}
+.award-result-group{padding:16px;border:1px solid #292929;border-radius:14px;background:#080808}
+.award-result-group>h3{font-size:19px;color:#e6c98f;margin:0 0 14px}
+.award-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.award-result-card{padding:14px;border:1px solid #303030;border-radius:11px;background:#111;min-width:0}
+.award-result-card h4{font-size:13px;color:#eee;margin:0 0 10px;line-height:1.45}
+.award-winner-badge{display:inline-block;padding:4px 8px;border-radius:5px;background:#b89960;color:#080808;font-size:9px;font-weight:800;letter-spacing:1px}
+.award-winner-name{color:#f5f5f5;font-size:13px;font-weight:700;line-height:1.5;margin:9px 0}
+.award-nominee-label{color:#c4a36b;font-size:9px;letter-spacing:1px;margin:12px 0 5px}
+.award-result-card ul{margin:0;padding-left:18px;color:#bbb;font-size:11px;line-height:1.7}
+.award-source-link{display:inline-block;margin-top:14px;color:#d8ba83;font-size:11px;text-decoration:none}
+.award-source-link:hover{text-decoration:underline}
+.award-empty{padding:16px;border:1px solid #383838;border-radius:10px;background:#101010;color:#ccc;line-height:1.7}
+.award-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.award-stats-grid article{padding:16px;background:#111;border:1px solid #333;border-radius:12px;display:grid;gap:6px}
+.award-stats-grid b{font-size:25px;color:#e4c48c}
+.award-stats-grid span{font-size:11px;color:#bbb}
+.award-stats-list{padding-left:22px;color:#ddd;line-height:2}
+.award-stats-list li{padding:4px 0;border-bottom:1px solid #252525}
+.award-stats-list li b{float:right;color:#e4c48c}
+@media(max-width:600px){.award-result-grid{grid-template-columns:1fr 1fr}.award-result-group{padding:12px}.award-result-card{padding:10px}.award-result-card h4{font-size:11px}.award-result-card ul{font-size:10px}}
+</style>
 </body></html>
