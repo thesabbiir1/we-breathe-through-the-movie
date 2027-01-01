@@ -1448,4 +1448,64 @@ const content=document.getElementById('content');if(content){const observer=new 
 })();
 </script>
 
+
+<style id="cineverse-global-contrast-audit-v1">
+/* Pure-black theme: make every secondary navigation layer readable */
+.section-subnav{
+ background:#090909!important;
+ background-color:#090909!important;
+ border:1px solid #292929!important;
+ border-radius:14px!important;
+}
+.section-subnav a{
+ background:#111!important;
+ color:#d0d0d0!important;
+ border:1px solid #383838!important;
+ opacity:1!important;
+}
+.section-subnav a:hover,
+.section-subnav a:focus-visible{
+ background:#1b1b1b!important;color:#fff!important;border-color:#b99a67!important;
+}
+.section-subnav a.active,
+.section-subnav a[aria-current="page"]{
+ background:#241d11!important;color:#e6c98f!important;border-color:#a88954!important;
+}
+/* Awards and Subtitles internal sub-tabs */
+.awards-subnav{
+ background:#080808!important;border:1px solid #292929!important;border-radius:14px!important;
+}
+.awards-subnav button{
+ background:#111!important;color:#ccc!important;border:1px solid #383838!important;
+}
+.awards-subnav button.active,
+.awards-subnav button[aria-selected="true"]{
+ background:#c7a56b!important;color:#090909!important;border-color:#c7a56b!important;
+}
+.subtitle-search,.award-year-label{
+ color:#ddd!important;
+}
+.subtitle-search input,.subtitle-search select,
+.award-year-label select{
+ background:#101010!important;color:#f2f2f2!important;border:1px solid #454545!important;
+}
+.subtitle-search input::placeholder{color:#aaa!important;opacity:1!important}
+/* Prevent legacy light-mode white panels from reappearing in the black theme */
+html:not(.light-mode) body:not(.light-mode) .section-subnav,
+html:not(.light-mode) body:not(.light-mode) .awards-subnav,
+html:not(.light-mode) body:not(.light-mode) .subtitle-search{
+ color:#eee!important;
+}
+html:not(.light-mode) body:not(.light-mode) .section-subnav *,
+html:not(.light-mode) body:not(.light-mode) .awards-subnav *{
+ text-shadow:none!important;
+}
+/* Consistent readable controls and muted text throughout every section */
+input,select,textarea{
+ color-scheme:dark;
+}
+input::placeholder,textarea::placeholder{color:#999!important;opacity:1}
+button:disabled{opacity:.55}
+</style>
+
 </body></html>
