@@ -1295,7 +1295,7 @@ const content=document.getElementById('content');if(content){const observer=new 
  const main=[...document.querySelectorAll('[data-main-tab]')];
  const groups={
   home:[],
-  movies:[['Popular Movies','#discover'],['Trending This Week','#trending'],['Box Office','#boxoffice'],['Anticipated','#anticipated'],['For You','#recommended'],['Top Rated','#toprated'],['Now Playing','#nowPlaying'],['Upcoming','#upcoming'],['Hidden Gems','#hiddenGems'],['Discover','#filters']],
+  movies:[['Popular Movies','#discover'],['Trending This Week','#trending'],['Box Office','#boxoffice'],['Anticipated','#anticipated'],['For You','#recommended'],['Top Rated','#toprated'],['Now Playing','#nowPlaying'],['Upcoming','#upcoming'],['Hidden Gems','#hiddenGems'],['Discover','#filters'],['Movie News','#movieNews']],
   tv:[['Popular','#tvshows'],['Trending This Week','#tvTrending'],['Top Rated','#topratedseries'],['Airing Today','#tvAiringToday'],['On The Air','#tvOnTheAir'],['Upcoming','#tvUpcoming']],
   awards:[['All Awards','#awards'],['Film Awards','#awards'],['TV Awards','#awards'],['Film Festivals','#awards'],['Award Winners','#awards'],['Nominees','#awards'],['Award Statistics','#awards']],
   subtitles:[['Subtitle Search','#subtitles'],['Subtitle Sources','#subtitleSources']],
@@ -1312,6 +1312,7 @@ const content=document.getElementById('content');if(content){const observer=new 
   library:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5zM4 5.5v11M8 7h8m-8 4h8"/>'
  };
  function set(tab){
+  document.body.classList.remove('news-view');
   main.forEach(a=>a.classList.toggle('active',a.dataset.mainTab===tab));
   nav.innerHTML=(groups[tab]||[]).map(([label,href])=>'<a href="'+href+'">'+label+'</a>').join('');
   nav.hidden=!(groups[tab]&&groups[tab].length);
@@ -1324,6 +1325,7 @@ const content=document.getElementById('content');if(content){const observer=new 
   a.innerHTML='<svg class="main-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg><span>'+a.textContent.trim()+'</span>';
   a.addEventListener('click',e=>{e.preventDefault();set(key);});
  });
+ nav.addEventListener('click',e=>{const a=e.target.closest('a[href="#movieNews"]');if(!a)return;e.preventDefault();document.body.classList.add('news-view');});
  nav.hidden=true;
 })();
 </script>
