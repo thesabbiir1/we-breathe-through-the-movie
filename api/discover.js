@@ -83,11 +83,35 @@ export default async function handler(req, res) {
   if (req.query.language) params.with_original_language = String(req.query.language).slice(0, 8);
 
   try {
-    const response = await tmdbFetch(endpoint, params, key);
-    const data = await response.json();
+    let response = await tmdbFetch(endpoint, params, key);
+    let data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.status_message || "Discovery failed" });
+
+    // Bangladesh's theatrical feed can be unusually sparse. If it returns
+    // fewer than eight titles, broaden the listing to TMDb's default market
+    // so the Now Playing shelf is useful rather than showing only 1–2 cards.
+    let regionUsed = params.region || null;
+    if (kind === "now-playing" && (data.results || []).length < 8) {
+      const broaderParams = { ...params };
+      delete broaderParams.region;
+      response = await tmdbFetch(endpoint, broaderParams, key);
+      const broaderData = await response.json();
+      if (response.ok && (broaderData.results || []).length > (data.results || []).length) {
+        data = broaderData;
+        regionUsed = "default";
+      }
+    }
+
     res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=1800");
-    return res.status(200).json({ results: (data.results || []).map(item => ({ ...item, media_type: media })), page: data.page, total_pages: data.total_pages, year, kind, media });
+    return res.status(200).json({
+      results: (data.results || []).map(item => ({ ...item, media_type: media })),
+      page: data.page,
+      total_pages: data.total_pages,
+      year,
+      kind,
+      media,
+      ...(kind === "now-playing" ? { regionUsed } : {})
+    });
   } catch {
     return res.status(502).json({ error: "Could not reach TMDb" });
   }
