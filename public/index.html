@@ -571,6 +571,33 @@ body>.wrap,.wrap{background:transparent!important}
 #content .detail-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%;margin:16px 0 20px!important}
 #content .detail-actions button{min-width:0!important;width:100%;min-height:44px!important;padding:9px 6px!important;font-size:10px!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:anywhere}
 @media(max-width:420px){#content .detail-actions{gap:5px!important}#content .detail-actions button{font-size:9px!important;padding:8px 3px!important}}
+</style><style id="cineverse-phase2-person-profiles">
+#content .cine-person-loading{padding:40px;text-align:center;color:#c5a878}
+#content .cine-person-back{border:1px solid #444;background:#111;color:#ddd;padding:10px 15px;margin:0 0 18px;cursor:pointer}
+#content .cine-person-hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid #303030}
+#content .cine-person-photo{width:150px;aspect-ratio:2/3;object-fit:cover;background:#151515;border:1px solid #333}
+#content .cine-person-no-photo{display:grid;place-items:center;font:48px Georgia;color:#b99a67}
+#content .cine-person-intro h1{font:clamp(30px,5vw,48px) Georgia,serif;margin:8px 0;color:#f4f1eb}
+#content .cine-person-department{color:#c5a878;font-size:12px;letter-spacing:1px}
+#content .cine-person-facts{display:flex;flex-wrap:wrap;gap:8px 16px;color:#aaa;font-size:11px;margin:12px 0}
+#content .cine-person-imdb{color:#d6b77d;font-size:11px}
+#content .cine-person-bio,#content .cine-person-filmography,#content .cine-person-history{padding:22px 0;border-bottom:1px solid #303030}
+#content .cine-person-bio p{color:#ccc;line-height:1.85;font-size:13px;white-space:pre-line}
+#content .cine-person-filmography h2,#content .cine-person-history h2{font:26px Georgia,serif;margin:8px 0 16px}
+#content .cine-person-tabs{display:flex;gap:8px;margin:14px 0 18px}
+#content .cine-person-tabs button{background:#111;border:1px solid #3b3b3b;color:#aaa;padding:9px 15px;cursor:pointer}
+#content .cine-person-tabs button.active{border-color:#b99a67;color:#e4c58d}
+#content .cine-person-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#content .cine-person-film{cursor:pointer;min-width:0}
+#content .cine-person-film h3{font-size:12px;line-height:1.45}
+#content .cine-person-film .meta{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+#content .cine-person-history-note{color:#888;font-size:11px;line-height:1.6}
+#content .cine-person-rating-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#content .cine-person-rating{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:11px;border:1px solid #333;background:#0d0d0d}
+#content .cine-person-rating span{color:#ddd;font-size:12px}
+#content .cine-person-rating strong{color:#d7b77b;font-size:12px}
+#content .cine-person-rating small{grid-column:1/-1;color:#888;font-size:10px}
+@media(max-width:650px){#content .cine-person-hero{grid-template-columns:100px minmax(0,1fr);gap:14px;padding:15px 0}#content .cine-person-photo{width:100px}#content .cine-person-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#content .cine-person-rating-list{grid-template-columns:1fr}}
 </style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
@@ -784,8 +811,48 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
   };
  }
  async function openPerson(id){
-  try{const d=await fetch('/api/person?id='+encodeURIComponent(id)).then(r=>r.json());const content=$('content');content.innerHTML='<div class="eyebrow">Actor · Actress · Director</div><h2>'+safe(d.name)+'</h2><p class="muted">'+safe(d.biography||'')+'</p><h2 style="font-size:25px">Filmography</h2><div class="grid" id="personFilms"></div>';$('modal').classList.add('show');const root=$('personFilms');const a=(d.credits?.cast||[]).concat(d.credits?.crew||[]).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).slice(0,30);root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+'</div></article>').join('');root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media||'movie'))}catch(e){alert('Could not load person details')}
+  const content=$('content');
+  content.innerHTML='<div class="cine-person-loading">Loading profile…</div>';
+  $('modal').classList.add('show');
+  try{
+   const response=await fetch('/api/person?id='+encodeURIComponent(id));
+   const d=await response.json();
+   if(!response.ok)throw new Error(d.error||'Profile unavailable');
+   const castCredits=Array.isArray(d.credits?.cast)?d.credits.cast:[];
+   const crewCredits=Array.isArray(d.credits?.crew)?d.credits.crew:[];
+   const sortCredits=list=>list.slice().sort((a,b)=>String(b.release_date||b.first_air_date||'').localeCompare(String(a.release_date||a.first_air_date||'')));
+   const cast=sortCredits(castCredits),crew=sortCredits(crewCredits);
+   const image=d.profile_path?'https://image.tmdb.org/t/p/w500'+d.profile_path:'';
+   let diary=[];try{diary=JSON.parse(localStorage.getItem('wbm_diary')||'[]')}catch{}
+   const creditedIds=new Set([...cast,...crew].map(x=>String(x.id)));
+   const personalLogs=diary.filter(x=>creditedIds.has(String(x.id))&&x.rating!==''&&x.rating!==null&&Number.isFinite(Number(x.rating)));
+   const renderFilmography=(items,emptyText)=>items.length?items.slice(0,60).map(m=>{
+    const title=m.title||m.name||'Untitled',year=(m.release_date||m.first_air_date||'').slice(0,4),media=m.media_type||'movie',role=m.character||m.job||'';
+    return '<article class="card cine-person-film" data-id="'+safe(m.id)+'" data-media="'+safe(media)+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+safe(m.poster_path)+'" alt="'+safe(title)+'" loading="lazy">':'')+'</div><h3>'+safe(title)+'</h3><div class="meta">'+safe(year)+(role?' · '+safe(role):'')+'</div></article>';
+   }).join(''):'<div class="empty">'+safe(emptyText)+'</div>';
+   content.innerHTML='<button class="cine-person-back" id="personBack" type="button">← Back</button>'+
+    '<section class="cine-person-hero">'+(image?'<img class="cine-person-photo" src="'+safe(image)+'" alt="'+safe(d.name)+'">':'<div class="cine-person-photo cine-person-no-photo">C</div>')+
+    '<div class="cine-person-intro"><div class="eyebrow">CINEVERSE PEOPLE</div><h1>'+safe(d.name||'Unknown person')+'</h1><p class="cine-person-department">'+safe(d.known_for_department||'Film & Television')+'</p>'+
+    '<div class="cine-person-facts">'+(d.birthday?'<span>Born '+safe(d.birthday)+'</span>':'')+(d.place_of_birth?'<span>'+safe(d.place_of_birth)+'</span>':'')+(d.deathday?'<span>Died '+safe(d.deathday)+'</span>':'')+'</div>'+
+    (d.external_ids?.imdb_id?'<a class="cine-person-imdb" href="https://www.imdb.com/name/'+encodeURIComponent(d.external_ids.imdb_id)+'/" target="_blank" rel="noopener noreferrer">IMDb Profile ↗</a>':'')+'</div></section>'+
+    (d.biography?'<section class="cine-person-bio"><div class="eyebrow">BIOGRAPHY</div><p>'+safe(d.biography)+'</p></section>':'')+
+    '<section class="cine-person-filmography"><div class="eyebrow">CAREER</div><h2>Filmography</h2><div class="cine-person-tabs"><button type="button" class="active" data-person-tab="cast">Acting ('+cast.length+')</button><button type="button" data-person-tab="crew">Crew ('+crew.length+')</button></div><div class="grid cine-person-grid" id="personFilms">'+renderFilmography(cast,'No acting credits are listed by TMDb.')+'</div></section>'+
+    '<section class="cine-person-history"><div class="eyebrow">YOUR CINEVERSE LOG · PRIVATE TO THIS DEVICE</div><h2>Your Ratings</h2><p class="cine-person-history-note">Only titles you have rated in your own Cineverse diary appear here. Private notes are never displayed on this profile.</p><div class="cine-person-rating-list">'+(personalLogs.length?personalLogs.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(x=>'<div class="cine-person-rating"><span>'+safe(x.title||'Logged title')+'</span><strong>★ '+Number(x.rating).toFixed(1)+'/10</strong><small>'+safe(x.date||'')+'</small></div>').join(''):'<div class="empty">No personal ratings logged for this person’s filmography yet.</div>')+'</div></section>';
+   $('personBack').onclick=()=>{$('modal').classList.remove('show')};
+   const grid=$('personFilms');
+   function bindPersonFilms(){grid.querySelectorAll('.cine-person-film').forEach(card=>card.addEventListener('click',()=>window.detail(card.dataset.id,card.dataset.media||'movie')))}
+   content.querySelectorAll('[data-person-tab]').forEach(button=>button.addEventListener('click',()=>{
+    content.querySelectorAll('[data-person-tab]').forEach(b=>b.classList.toggle('active',b===button));
+    grid.innerHTML=button.dataset.personTab==='crew'?renderFilmography(crew,'No crew credits are listed by TMDb.') : renderFilmography(cast,'No acting credits are listed by TMDb.');
+    bindPersonFilms();
+   }));
+   bindPersonFilms();
+  }catch(error){
+   content.innerHTML='<div class="empty">Could not load this profile. '+safe(error.message||'Please try again.')+'</div><button class="cine-person-back" id="personBack" type="button">← Close</button>';
+   $('personBack').onclick=()=>$('modal').classList.remove('show');
+  }
  }
+ window.openPerson=openPerson;
  // Anime: distinct movie and series sub-tabs, Japanese original-language filter + animation genre.
  async function loadAnime(media='movie'){
   document.querySelectorAll('[data-anime]').forEach(b=>b.classList.toggle('active',b.dataset.anime===media));
