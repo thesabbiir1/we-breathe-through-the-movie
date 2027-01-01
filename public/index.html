@@ -567,7 +567,11 @@ body>.wrap,.wrap{background:transparent!important}
   .shelf-see-more{padding:8px 11px;font-size:9px}
 }
 </style>
-</head>
+<style id="cineverse-single-action-row">
+#content .detail-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%;margin:16px 0 20px!important}
+#content .detail-actions button{min-width:0!important;width:100%;min-height:44px!important;padding:9px 6px!important;font-size:10px!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:anywhere}
+@media(max-width:420px){#content .detail-actions{gap:5px!important}#content .detail-actions button{font-size:9px!important;padding:8px 3px!important}}
+</style></head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">CINEVERSE</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#home" data-main-tab="home">Home</a><a href="#discover" data-main-tab="movies">Movies</a><a href="#tvshows" data-main-tab="tv">TV Shows</a><a href="#awards" data-main-tab="awards">Awards</a><a href="#subtitles" data-main-tab="subtitles">Subtitles</a><a href="#craftSelection" data-main-tab="collections">Collections</a><a href="#watchlist" data-main-tab="library" data-library-page>My Library</a><button type="button" id="profileButton" class="profile-button" aria-label="Open profile">Create Profile</button></nav><nav class="section-subnav" id="sectionSubnav" aria-label="Section navigation"></nav>
@@ -724,7 +728,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    const originalRating=detailColumn.querySelector('#rating');
    if(originalRating)originalRating.step='0.1';
    const existing=read('diary').find(x=>String(x.id)===String(id));
-   const actions=document.createElement('div');actions.className='detail-actions';
+   detailColumn.querySelectorAll('.detail-actions').forEach(node=>node.remove());const actions=document.createElement('div');actions.className='detail-actions';
    actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
    const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
    const watchButton=detailColumn.querySelector('#toggle');
@@ -1143,701 +1147,105 @@ const content=document.getElementById('content');if(content){const observer=new 
  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-</body></html>+Number(m.budget).toLocaleString():'Not reported'],['Box office',m.revenue?'const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
-document.getElementById('markWatched').onclick=()=>{let a=get('watched');if(a.some(x=>x.id===m.id))a=a.filter(x=>x.id!==m.id);else a=[{id:m.id,title,media_type:media,poster_path:m.poster_path,release_date:release,vote_average:m.vote_average},...a];put('watched',a);document.getElementById('markWatched').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHED':'MARK AS WATCHED';render();loadRecommendations()};
-document.getElementById('toggle').onclick=()=>{let a=get('watchlist');if(a.some(x=>x.id===m.id)){a=a.filter(x=>x.id!==m.id)}else{a=[{...m,plannedDate:document.getElementById('plannedDate').value},...a]}put('watchlist',a);document.getElementById('toggle').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHLIST':'ADD TO WATCHLIST';render()};
-document.getElementById('save').onclick=()=>{let a=get('diary').filter(x=>x.id!==m.id);a.unshift({id:m.id,title,media_type:media,year:release.slice(0,4),rating:document.getElementById('rating').value===''?null:Number(document.getElementById('rating').value),note:document.getElementById('note').value,date:new Date().toISOString().slice(0,10)});put('diary',a);render();document.getElementById('modal').classList.remove('show')};
-}catch(e){alert(e.message)}}
-async function loadRecommendations(){const seed=[...get('watched'),...get('diary'),...get('watchlist')][0];if(!seed){document.getElementById('recommendations').innerHTML='<div class="empty">Add a title to your library to begin recommendations.</div>';return}try{const media=seed.media_type||'movie';const d=await api('/api/similar?id='+seed.id+'&media='+media);cards('recommendations',(d.results||[]).slice(0,10).map(x=>({...x,media_type:media})),'No recommendations found.')}catch(e){document.getElementById('recommendations').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-async function applyFilters(){const media=document.getElementById('filterMedia').value;const p=new URLSearchParams({kind:'filtered',media});[['genre','filterGenre'],['year','filterYear'],['sort','filterSort'],['min_rating','filterRating'],['country','filterCountry'],['language','filterLanguage']].forEach(([k,id])=>{const v=document.getElementById(id).value;if(v)p.set(k,v)});const root=document.getElementById('filterResults');root.innerHTML='<div class="empty">Finding titles…</div>';try{const d=await api('/api/discover?'+p.toString());cards('filterResults',(d.results||[]).map(x=>({...x,media_type:media})),'No titles match those filters.')}catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-document.getElementById('filterMedia').onchange=e=>{const tv=e.target.value==='tv';const options=tv?[[10759,'Action & Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[99,'Documentary'],[18,'Drama'],[10751,'Family'],[9648,'Mystery'],[10765,'Sci-Fi & Fantasy'],[10768,'War & Politics']]:[[28,'Action'],[12,'Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[18,'Drama'],[14,'Fantasy'],[27,'Horror'],[9648,'Mystery'],[10749,'Romance'],[878,'Science Fiction'],[53,'Thriller']];const select=document.getElementById('filterGenre');select.innerHTML='<option value="">All genres</option>'+options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')};document.getElementById('applyFilters').onclick=applyFilters;
-function render(){cards('watch',get('watchlist'),'Your watchlist is empty. Open a title and add it here.');cards('watched',get('watched'),'Your watched list is empty. Mark a title as watched from its details.');let d=get('diary');document.getElementById('diaryList').innerHTML=d.length?d.map(x=>`<div class="row"><span><strong>${esc(x.title)}</strong> (${esc(x.year)})<br><small>${esc(x.date)} · ${esc(x.note||'')}</small></span><span>${x.rating==null?'—':'★ '+x.rating+'/10'}</span></div>`).join(''):'<div class="empty">Your diary is empty.</div>';let rated=d.filter(x=>x.rating!==null);document.getElementById('stats').textContent=`${d.length} films logged · ${get('watchlist').length} in watchlist · ${get('watched').length} watched · Average personal rating: ${rated.length?(rated.reduce((s,x)=>s+x.rating,0)/rated.length).toFixed(1)+'/10':'—'}`}
-document.getElementById('providerCountry').onchange=e=>{providerCountry=e.target.value};document.getElementById('search').onclick=search;
-const boxYear=document.getElementById('boxOfficeYear');for(let y=new Date().getFullYear();y>=1980;y--)boxYear.add(new Option(y,y));boxYear.value=String(new Date().getFullYear()-1);
-async function loadBoxOffice(){const year=boxYear.value;const root=document.getElementById('boxOffice');root.innerHTML='<div class="empty">Loading '+esc(year)+' box office…</div>';try{const d=await api('/api/discover?kind=box-office&year='+encodeURIComponent(year));const a=(d.results||[]).map(x=>({...x,media_type:'movie'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('boxOffice',a,'No reported box-office records for '+year+'.')}catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>';root.closest('section').hidden=true}}
-boxYear.addEventListener('change',loadBoxOffice);
-document.getElementById('q').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(liveSearch,280)});
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}if(e.key==='Escape')hideSearchResults()});
-document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideSearchResults()});document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('show');document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('show')};render();load();loadAnnual();loadCollection('/api/trending?media=movie&time=week','trendingMovies','No trending titles found.');loadCollection('/api/discover?kind=filtered&media=tv&sort=popularity.desc','tvTitles','No TV shows found.');loadCollection('/api/discover?kind=critically-acclaimed','criticallyTitles','No acclaimed titles found.');loadCollection('/api/discover?kind=hidden-gems','hiddenGemTitles','No hidden gems found.');loadRecommendations();loadBoxOffice();loadCollection('/api/discover?kind=top-rated','topRated','No top-rated movies found.');loadCollection('/api/upcoming','upcomingMovies','No upcoming movies listed.');loadCollection('/api/discover?kind=anticipated','anticipatedMovies','No upcoming anticipated movies listed.');
-</script>
-<script>
-/* Full-page detail experience, diary reactions, watchlist chronology, sharing and theme */
-(function(){
- const $=id=>document.getElementById(id);
- const originalDetail=window.detail;
- const today=()=>new Date().toISOString().slice(0,10);
- const niceDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
- const read=k=>JSON.parse(localStorage.getItem('wbm_'+k)||'[]');
- const write=(k,v)=>localStorage.setItem('wbm_'+k,JSON.stringify(v));
- const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const oldRender=window.render;
- window.render=function(){
-   if(typeof oldRender==='function')oldRender();
-   const root=$('watch'); if(!root)return;
-   const list=read('watchlist');
-   if(!list.length){root.innerHTML='<div class="empty">Your watchlist is empty. Open a title and add it here.</div>';return}
-   root.innerHTML=list.map(m=>{
-    const title=m.title||m.name||'Untitled', added=m.addedAt||m.added_at||null;
-    return '<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img loading="lazy" src="https://image.tmdb.org/t/p/w185'+m.poster_path+'" alt="">':'')+'</div><div><h3>'+safe(title)+'</h3><div class="meta">'+safe((m.release_date||'').slice(0,4))+' · ★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</div><div class="meta">Plan to watch: '+safe(niceDate(m.plannedDate||today()))+'</div></div><div class="watch-added">'+(added?'<strong>'+Math.max(0,Math.floor((Date.now()-new Date(added).getTime())/86400000))+' days ago</strong>Added '+safe(niceDate(added.slice(0,10))):'<strong>Recently added</strong>')+'</div></article>';
-   }).join('');
-   root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media));
- };
- window.detail=async function(id,media='movie'){
-   await originalDetail(id,media);
-   const modal=$('modal'),content=$('content');
-   modal.classList.add('show');
-   const movie=cache?.[id]||null;
-   const dateInput=$('plannedDate');
-   if(dateInput){
-     const saved=read('watchlist').find(x=>x.id===Number(id)||String(x.id)===String(id));
-     dateInput.value=saved?.plannedDate||today();
-     dateInput.addEventListener('change',()=>{
-       const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
-       if(i>=0){a[i].plannedDate=dateInput.value;write('watchlist',a);window.render()}
-     });
-   }
-   const title=content.querySelector('.detail h2')?.textContent||'Cineverse';
-   const meta=content.querySelector('.detail .eyebrow');
-   if(meta&&movie?.genres?.length)meta.innerHTML='<span>'+safe((movie.release_date||movie.first_air_date||'').slice(0,4))+'</span>'+movie.genres.map(g=>'<span class="genre-chip">'+safe(g.name)+'</span>').join('');
-   const cast=content.querySelector('.detail p b');
-   if(cast&&movie?.credits?.cast){
-     const p=cast.parentElement;p.innerHTML='<b>Cast:</b><br>'+movie.credits.cast.slice(0,10).map(c=>'<span class="cast-chip">'+safe(c.name)+'</span>').join('');
-   }
-   const detailColumn=content.querySelector('.detail>div:last-child');
-   if(!detailColumn)return;
-   const originalRating=detailColumn.querySelector('#rating');
-   if(originalRating)originalRating.step='0.1';
-   const existing=read('diary').find(x=>String(x.id)===String(id));
-   const actions=document.createElement('div');actions.className='detail-actions';
-   actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
-   const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
-   const watchButton=detailColumn.querySelector('#toggle');
-   if(watchButton)watchButton.onclick=()=>{
-    const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
-    if(i>=0)a.splice(i,1);else a.unshift({...cache[id],plannedDate:$('plannedDate')?.value||today(),addedAt:new Date().toISOString()});
-    write('watchlist',a);watchButton.textContent=i>=0?'ADD TO WATCHLIST':'REMOVE FROM WATCHLIST';window.render();
-   };
-   const saveButton=detailColumn.querySelector('#save');
-   if(saveButton)saveButton.onclick=()=>{
-    const a=read('diary'),prior=a.find(x=>String(x.id)===String(id));
-    const item={...(prior||{}),id:Number(id),title,media_type:media,year:(cache[id]?.release_date||cache[id]?.first_air_date||'').slice(0,4),rating:$('rating').value===''?null:Number($('rating').value),note:$('note').value,date:prior?.date||today()};
-    const next=[item,...a.filter(x=>String(x.id)!==String(id))];write('diary',next);window.render();$('modal').classList.remove('show');
-   };
 
-   $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
-   const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
-   async function makeShare(){
-    if(!posterUrl)throw new Error('Poster unavailable');
-    const img=new Image();img.crossOrigin='anonymous';img.src=posterUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load poster image'))});
-    const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#050505';ctx.fillRect(0,0,900,1200);
-    const scale=Math.min(650/img.width,850/img.height);const w=img.width*scale,h=img.height*scale;
-    ctx.drawImage(img,125,55,w,h);
-    const rating=$('rating')?.value||existing?.rating||'—';
-    ctx.fillStyle='#d5b77e';ctx.textAlign='center';ctx.font='600 34px Arial';ctx.fillText(title.slice(0,42),450,1000);
-    ctx.fillStyle='#fff';ctx.font='28px Arial';ctx.fillText('MY RATING  '+rating+'/10',450,1055);
-    ctx.fillStyle='#999';ctx.font='18px Arial';ctx.fillText('CINEVERSE',450,1135);
-    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   }
-   $('savePoster').onclick=async()=>{try{const blob=await makeShare();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
-   $('sharePoster').onclick=async()=>{try{const blob=await makeShare();const file=new File([blob],'cineverse-'+id+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({title,files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();alert('Poster saved. You can now attach it in Instagram or WhatsApp.')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
-   // Trailer and scene-still gallery removed because TMDb metadata cannot guarantee official studio sources.
-   // Put the detail page's navigation controls at the top.
-   const close=$('close');if(close){close.textContent='← BACK';close.onclick=()=>modal.classList.remove('show')}
- };
- // Add an explicit back-to-top experience when the detail overlay is open.
- const theme=$('themeToggle');
- const setTheme=light=>{document.body.classList.toggle('light-mode',light);localStorage.setItem('cineverse-theme',light?'light':'dark');if(theme)theme.textContent=light?'Switch to Pure Black':'Switch to Light Mode'};
- setTheme(localStorage.getItem('cineverse-theme')==='light');
- if(theme)theme.onclick=()=>setTheme(!document.body.classList.contains('light-mode'));
- // Persist add date and default planned date when watchlist is changed.
- const watchToggle=$('toggle');
- // Search supports people as well as movie/TV titles.
- const originalRenderResults=window.renderSearchResults;
- if(typeof originalRenderResults==='function'){
-  window.renderSearchResults=function(items){
-   const box=$('searchResults');
-   const people=items.filter(x=>x.media_type==='person');
-   const titles=items.filter(x=>x.media_type!=='person');
-   originalRenderResults(titles);
-   if(people.length){const html=people.slice(0,4).map(p=>'<button class="search-result person-result" data-person="'+p.id+'"><span><b>'+safe(p.name)+'</b><br><span class="sr-meta">Actor / Director</span></span></button>').join('');box.insertAdjacentHTML('beforeend',html);box.hidden=false;box.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.person))}
-  };
- }
- async function openPerson(id){
-  try{const d=await fetch('/api/person?id='+encodeURIComponent(id)).then(r=>r.json());const content=$('content');content.innerHTML='<div class="eyebrow">Actor · Actress · Director</div><h2>'+safe(d.name)+'</h2><p class="muted">'+safe(d.biography||'')+'</p><h2 style="font-size:25px">Filmography</h2><div class="grid" id="personFilms"></div>';$('modal').classList.add('show');const root=$('personFilms');const a=(d.credits?.cast||[]).concat(d.credits?.crew||[]).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).slice(0,30);root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+'</div></article>').join('');root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media||'movie'))}catch(e){alert('Could not load person details')}
- }
- // Anime: distinct movie and series sub-tabs, Japanese original-language filter + animation genre.
- async function loadAnime(media='movie'){
-  document.querySelectorAll('[data-anime]').forEach(b=>b.classList.toggle('active',b.dataset.anime===media));
-  const root=$('animeTitles');root.innerHTML='<div class="empty">Loading anime '+(media==='movie'?'movies':'series')+'…</div>';
-  try{const genre=media==='movie'?'16':'16';const d=await fetch('/api/discover?kind=filtered&media='+media+'&genre='+genre+'&language=ja&sort=popularity.desc').then(r=>r.json());const a=(d.results||[]).map(x=>({...x,media_type:media}));root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+media+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')||'<div class="empty">No anime titles found.</div>';root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media))}catch(e){root.innerHTML='<div class="empty">Anime discovery unavailable.</div>'}
- }
- document.querySelectorAll('[data-anime]').forEach(b=>b.onclick=()=>loadAnime(b.dataset.anime));
- loadAnime('movie');
- // Stamp existing watchlist records on first render so chronology remains stable.
- const existingWatch=read('watchlist').map(x=>({...x,addedAt:x.addedAt||x.added_at||new Date().toISOString(),plannedDate:x.plannedDate||today()}));write('watchlist',existingWatch);
- if(typeof oldRender==='function')window.render();
-})();
-</script>
-
-<script>
-(()=>{
- const root=document.getElementById('movieNewsGrid');if(!root)return;
- const $=id=>document.getElementById(id);let all=[],active='all';
- const escNews=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const category=a=>{const t=(a.title+' '+a.excerpt).toLowerCase();if(/box office|box-office|grosses|opening weekend|ticket sales|earnings/.test(t))return'boxoffice';if(/oscar|academy award|bafta|golden globe|cannes|venice film festival|berlinale|sundance|festival|award/.test(t))return'awards';if(/review|critic|critics|first reaction|verdict/.test(t))return'reviews';if(/cast|casting|joins|star in|starring|lead role|director attached/.test(t))return'casting';if(/trailer|teaser|release date|premiere|coming to theaters|streaming date/.test(t))return'releases';return'industry'};
- const dateText=v=>{if(!v)return'Latest';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric'})};
- function render(){const q=($('movieNewsSearch').value||'').toLowerCase().trim();const items=all.filter(a=>(active==='all'||category(a)===active)&&(!q||(a.title+' '+a.excerpt+' '+a.source).toLowerCase().includes(q)));root.innerHTML=items.length?items.map(a=>'<article class="news-card">'+(a.image?'<img loading="lazy" src="'+escNews(a.image)+'" alt="" onerror="this.style.display=\'none\'">':'<div class="news-card-placeholder"></div>')+'<div class="news-copy"><div class="news-source">'+escNews(a.source)+' · '+category(a).replace('boxoffice','Box Office')+'</div><h3>'+escNews(a.title)+'</h3><div class="news-date">'+escNews(dateText(a.date))+'</div>'+(a.excerpt?'<p>'+escNews(a.excerpt)+'</p>':'')+'<a href="'+escNews(a.link)+'" target="_blank" rel="noopener noreferrer">Read full story ↗</a></div></article>').join(''):'<div class="empty">No stories match this filter. Try another category or search.</div>';$('movieNewsUpdated').textContent=items.length+' stories shown · '+all.length+' collected';}
- async function load(){root.innerHTML='<div class="empty">Collecting latest movie news…</div>';$('refreshMovieNews').disabled=true;try{const r=await fetch('/api/movie-news');if(!r.ok)throw new Error('News feed request failed');const d=await r.json();all=d.articles||[];render();$('movieNewsUpdated').textContent=all.length+' stories · Updated '+new Date(d.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('movieNewsSources').textContent='Sources: '+(d.sources||[]).join(' · ')+(d.failedSources?.length?' · Temporarily unavailable: '+d.failedSources.join(', '):'');}catch(e){root.innerHTML='<div class="empty">Movie news is temporarily unavailable. Please try again.</div>';$('movieNewsUpdated').textContent='Could not load news';}finally{$('refreshMovieNews').disabled=false;}}
- $('movieNewsFilters').addEventListener('click',e=>{const b=e.target.closest('[data-news-filter]');if(!b)return;active=b.dataset.newsFilter;document.querySelectorAll('[data-news-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
- $('movieNewsSearch').addEventListener('input',render);$('refreshMovieNews').addEventListener('click',load);load();
-})();
-</script>
-<style id="cineverse-polish">
-.site-header{justify-content:center!important;min-height:94px!important;padding:20px 0 10px!important}
-.site-header .brand{font-size:clamp(30px,4vw,42px)!important;letter-spacing:5px!important;text-align:center}
-.quick-nav{gap:9px!important;padding:14px 0 18px!important}
-.quick-nav a{font-size:12px!important;font-weight:600!important;letter-spacing:.45px!important;padding:11px 16px!important;background:#0b0b0b;border-color:#303030!important}
-.search input{background:#101010!important;color:#fff!important;border:1px solid #383838!important}
-.search input::placeholder{color:#aaa!important}
-.discovery-toggle-row{display:flex;justify-content:flex-end;margin-top:10px}
-.discovery-toggle,.shelf-more{background:#101010;color:#ddd;border:1px solid #353535;border-radius:999px;padding:9px 15px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
-.discovery-toggle:hover,.shelf-more:hover{border-color:#aaa;color:#fff}
-#filters{display:none;padding:18px;margin:10px 0 22px;border:1px solid #292929;border-radius:16px;background:#080808}
-#filters.discovery-open{display:block}
-#filters h2{font-size:24px}
-.shelf-more-wrap{display:flex;justify-content:center;margin:22px 0 0}
-.shelf-more{min-width:132px}
-.shelf-collapsed>.card:nth-child(n+8){display:none}
-.shelf-collapsed>.card:nth-child(n+9):nth-last-child(-n+0){display:none}
-.anticipated-controls{display:flex;gap:9px;margin:18px 0}
-.anticipated-controls select{background:#101010;color:#eee;border:1px solid #333;border-radius:9px;padding:10px 13px}
-.anticipated-year-group{padding:15px 0 26px;border-top:1px solid var(--line)}
-.anticipated-year-group h3{font:24px 'Playfair Display',serif;margin:0 0 15px}
-.anticipated-month{margin:0 0 22px}
-.anticipated-month h4{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
-#boxOffice .card .boxoffice-figure{font-size:10px;color:var(--gold);margin-top:5px}
-#boxOfficeYear{border-radius:9px!important}
-.detail .meta,.detail p,.detail .label{font-size:14px!important;line-height:1.8}
-.detail .label{font-size:11px!important}
-.detail-actions button,.detail #toggle,.detail #markWatched,.detail #save{border-radius:12px!important}
-#content .detail button.btn{background:#171717!important;color:#eee!important;border:1px solid #3b3b3b!important}
-#content .detail button.btn:hover{background:#242424!important}
-#content .detail #toggle{background:#e6e6e6!important;color:#111!important;border-color:#e6e6e6!important}
-#content .detail #markWatched{background:#171717!important;color:#ddd!important;border-color:#444!important}
-#movieNews{display:none}
-body.news-view #movieNews{display:block}
-body.news-view .wrap>section:not(#movieNews){display:none!important}
-body.news-view .wrap>.search-wrap{display:none!important}
-body.news-view .wrap>footer{display:none}
-body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
-@media(max-width:700px){.site-header{min-height:76px!important}.site-header .brand{font-size:29px!important}.quick-nav a{font-size:11px!important;padding:10px 13px!important}.anticipated-controls{flex-wrap:wrap}.anticipated-controls select{flex:1;min-width:120px}}
-</style>
-<script id="cineverse-polish-script">
-(()=>{
- const $=id=>document.getElementById(id);
- const shelfIds=['movies','trendingMovies','recommendations','tvTitles','hiddenGemTitles','criticallyTitles','boxOffice','topRated','topRatedSeries','upcomingMovies','animeTitles'];
- const hookMap={
- 'blade runner 2049':'A lonely replicant searches for truth in a world built on artificial memories.',
- 'dune':'A young heir confronts destiny, power and survival on a desert planet.',
- 'dune: part two':'A messianic uprising tests love, loyalty and the cost of prophecy.',
- 'oppenheimer':'A brilliant physicist faces the moral weight of creating a world-changing weapon.',
- 'interstellar':'A father crosses the cosmos in a desperate search for humanity’s future.',
- 'avatar':'An outsider is torn between his mission and the world he learns to love.',
- 'the dark knight':'A city’s fragile order collapses under a criminal who turns morality into a weapon.',
- 'inception':'A thief enters dreams to plant an idea that may change everything.',
- 'arrival':'A linguist discovers that understanding an alien language can transform time itself.',
- 'parasite':'Two families collide in a sharp struggle over class, ambition and survival.',
- 'whiplash':'An ambitious drummer is pushed toward greatness by an abusive mentor.',
- 'the godfather':'A reluctant son is drawn into the family business of power and violence.',
- 'spirited away':'A young girl must find courage in a mysterious world of spirits.',
- 'mad max: fury road':'A desperate escape across a wasteland becomes a fight for freedom.',
- '1917':'Two soldiers race across enemy territory to deliver a message that could save hundreds.',
- 'gravity':'An astronaut fights isolation and impossible odds after disaster in orbit.',
- 'blade runner':'A detective questions what makes someone human while hunting artificial people.',
- 'the grand budapest hotel':'A hotel concierge and his protégé become entangled in theft and upheaval.',
- 'everything everywhere all at once':'An overwhelmed laundromat owner faces infinite versions of her life.',
- 'eternal sunshine of the spotless mind':'A fractured couple tries to erase the memories that still define them.'
- };
- function hookFor(title){
-  const t=String(title||'').toLowerCase();
-  for(const [k,v] of Object.entries(hookMap))if(t===k||t.startsWith(k+':'))return v;
-  if(/love|romance|heart/.test(t))return 'A relationship is tested by longing, change and the choices people make.';
-  if(/war|soldier|battle/.test(t))return 'Ordinary lives are caught in the human cost of conflict.';
-  if(/space|planet|galaxy|star/.test(t))return 'A journey beyond familiar worlds becomes a test of human limits.';
-  if(/memory|dream|mind|identity/.test(t))return 'A search for identity blurs the boundary between memory and reality.';
-  if(/murder|killer|detective|crime/.test(t))return 'A mystery exposes the hidden motives beneath ordinary appearances.';
-  if(/family|father|mother|son|daughter/.test(t))return 'A family is reshaped by loyalty, conflict and difficult truths.';
-  return 'A story about human choices, hidden motives and the consequences that follow.';
- }
- function decorate(root){
-  if(!root)return;
-  root.querySelectorAll('.card').forEach(card=>{
-   if(card.querySelector('.film-hook'))return;
-   const title=card.querySelector('h3')?.textContent||'';
-   const p=document.createElement('p');p.className='film-hook';p.textContent=hookFor(title);card.append(p);
-  });
- }
- function installShelf(root){
-  if(!root||root.hidden)return;
-  const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
-  let wrap=root.nextElementSibling;
-  if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
-  let btn=wrap.querySelector('button');
-  if(items.length>7){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
-  else wrap.replaceChildren();
- }
- const observer=new MutationObserver(records=>{for(const record of records){const root=record.target.closest?.('.grid');if(root&&shelfIds.includes(root.id)){decorate(root);installShelf(root);}}});
- shelfIds.forEach(id=>{const root=$(id);if(root)observer.observe(root,{childList:true});});
- shelfIds.forEach(id=>{decorate($(id));installShelf($(id))});
-// Load a broad multi-page anticipated catalogue (up to 150 titles).
- const antYearSelect=$('anticipatedYear'),antMonthSelect=$('anticipatedMonth'),groups=$('anticipatedGroups');
- async function loadAnticipatedCatalogue(){
-  if(!groups)return;groups.innerHTML='<div class="empty">Collecting up to 150 upcoming films…</div>';
-  const years=antYearSelect?.value&&antYearSelect.value!=='all'?[Number(antYearSelect.value)]:[2027,2028,2029];
-  try{
-   const batches=await Promise.all(years.flatMap(y=>Array.from({length:5},(_,i)=>api('/api/discover?kind=anticipated&media=movie&year='+y+'&page='+(i+1)).catch(()=>({results:[]})))));
-   const seen=new Set(),items=batches.flatMap(x=>x.results||[]).filter(m=>m.release_date&&new Date(m.release_date)>=new Date(new Date().toISOString().slice(0,10))&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>(a.release_date||'').localeCompare(b.release_date||'')).slice(0,150).map(m=>({...m,media_type:'movie'}));
-   cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};
-   const month=antMonthSelect?.value||'all';const filtered=items.filter(m=>month==='all'||Number(m.release_date.slice(5,7))===Number(month));
-   groups.replaceChildren();
-   if(!filtered.length){groups.innerHTML='<div class="empty">No upcoming titles with confirmed dates in this selection yet.</div>';return;}
-   const byYear={};filtered.forEach(m=>{const y=m.release_date.slice(0,4);(byYear[y]??=[]).push(m)});
-   Object.entries(byYear).forEach(([y,list])=>{const section=document.createElement('div');section.className='anticipated-year-group';const h=document.createElement('h3');h.textContent=y+' · '+list.length+' titles';const grid=document.createElement('div');grid.className='grid';grid.id='anticipated-'+y;section.append(h,grid);groups.append(section);cards(grid.id,list,'No titles');decorate(grid);installShelf(grid);});
-  }catch(e){groups.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(antYearSelect){antYearSelect.innerHTML='<option value="all">All years · 2027–2029</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>';antYearSelect.onchange=loadAnticipatedCatalogue;}
- if(antMonthSelect)antMonthSelect.onchange=loadAnticipatedCatalogue;
- loadAnticipatedCatalogue();
- // The search row remains minimal; no theme switch beside Search.
-
- // Advanced Discovery is a collapsible panel directly below search.
- const filters=$('filters'),searchWrap=document.querySelector('.search-wrap');
- if(filters&&searchWrap&&!searchWrap.contains(filters))searchWrap.append(filters);
- $('advancedToggle')?.addEventListener('click',()=>{const open=filters.classList.toggle('discovery-open');$('advancedToggle').setAttribute('aria-expanded',String(open));$('advancedToggle').textContent=(open?'−':'＋')+' Advanced Discovery';filters.scrollIntoView({behavior:'smooth',block:'nearest'});});
- // Dedicated Movie News, Watchlist and Diary pages.
- function syncPages(){const h=location.hash;document.body.classList.toggle('news-view',h==='#movieNews');document.body.classList.toggle('library-view',h==='#watchlist'||h==='#diary');document.body.classList.toggle('watchlist-view',h==='#watchlist');document.body.classList.toggle('diary-view',h==='#diary');}
- window.addEventListener('hashchange',syncPages);syncPages();
- // Journal Selection: selector covers the current year and four previous years.
- const annual=$('annual'),journalYearSelect=$('annualYear');
- async function loadAnnualYear(y){
-  if(!annual)return;
-  annual.innerHTML='<div class="empty">Loading Journal Selection '+y+'…</div>';
-  try{const d=await api('/api/discover?kind=annual&year='+y+'&page=1');const items=(d.results||[]).map(m=>({...m,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};cards('annual',items,'No ranked titles available for '+y+'.');decorate(annual);installShelf(annual);}
-  catch(e){annual.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(journalYearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)journalYearSelect.add(new Option(y,y));journalYearSelect.value=String(now);journalYearSelect.onchange=()=>loadAnnualYear(journalYearSelect.value);loadAnnualYear(now);}
- // All-Time and yearly worldwide box office, with explicit worldwide revenue labels.
- const boxYear=$('boxOfficeYear');
- async function loadBoxOfficeSelection(){
-  const year=boxYear?.value||'all',root=$('boxOffice');if(!root)return;
-  root.innerHTML='<div class="empty">Loading '+(year==='all'?'all-time':'')+' worldwide box office…</div>';
-  try{
-   const d=await api('/api/discover?kind=box-office'+(year==='all'?'':'&year='+encodeURIComponent(year)));
-   const items=(d.results||[]).map(x=>({...x,media_type:'movie'}));
-   cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('boxOffice',items,'No reported box-office records found.');
-   await Promise.all(items.slice(0,8).map(async m=>{try{const t=await api('/api/title?id='+m.id+'&media=movie');const card=root.querySelector('[data-id="'+m.id+'"]');if(card&&t.revenue){const n=document.createElement('div');n.className='boxoffice-figure';n.textContent='Worldwide gross · $'+Number(t.revenue).toLocaleString('en-US');card.append(n)}}catch(_){}}));
-   decorate(root);installShelf(root);
-  }catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(boxYear){if(!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All-Time','all'),0);boxYear.value='all';boxYear.onchange=loadBoxOfficeSelection;loadBoxOfficeSelection();}
- // Add a See More control to each month shelf in Most Anticipated.
-
- // Curated craft collections: 20 titles per discipline, selected for their craft.
- const collections={
- craftVisuals:['Blade Runner 2049','Dune','Dune: Part Two','The Revenant','1917','Lawrence of Arabia','The Tree of Life','Roma','The Grand Budapest Hotel','In the Mood for Love','Hero','Crouching Tiger, Hidden Dragon','Mad Max: Fury Road','Portrait of a Lady on Fire','Barry Lyndon','Days of Heaven','The Assassination of Jesse James by the Coward Robert Ford','The Fall','The Batman','Life of Pi'],
- craftSound:['Dune','Oppenheimer','Interstellar','Whiplash','The Sound of Metal','Baby Driver','A Quiet Place','Blade Runner 2049','Dunkirk','The Zone of Interest','Amadeus','Once','La La Land','Birdman','Gravity','The Social Network','Apocalypse Now','2001: A Space Odyssey','The Conversation','The Lord of the Rings: The Fellowship of the Ring'],
- craftVfx:['Avatar','Avatar: The Way of Water','Interstellar','Gravity','The Matrix','Jurassic Park','Inception','Blade Runner 2049','Dune','Dune: Part Two','Everything Everywhere All at Once','Life of Pi','Mad Max: Fury Road','The Lord of the Rings: The Return of the King','District 9','Ex Machina','Children of Men','Terminator 2: Judgment Day','King Kong','The Abyss'],
- craftStory:['The Dark Knight','Inception','Parasite','12 Angry Men','The Godfather','The Godfather Part II','Pulp Fiction','Eternal Sunshine of the Spotless Mind','Arrival','The Social Network','Memento','The Shawshank Redemption','There Will Be Blood','No Country for Old Men','The Truman Show','A Separation','Chinatown','Before Sunrise','Her','Everything Everywhere All at Once']
- };
- async function loadCurated(id,titles){
-  const root=$(id);if(!root)return;const results=await Promise.all(titles.map(async title=>{try{const d=await api('/api/search?q='+encodeURIComponent(title));return (d.results||[]).find(x=>x.media_type==='movie'&&((x.title||'').toLowerCase()===title.toLowerCase()))||(d.results||[]).find(x=>x.media_type==='movie')}catch(_){return null}}));
-  const seen=new Set(),items=results.filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({...x,media_type:'movie'}));
-  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards(id,items,'This collection is being updated.');decorate(root);installShelf(root);
- }
- Object.entries(collections).forEach(([id,titles])=>loadCurated(id,titles));
- // Hooks on all existing and newly rendered cards, without changing Critically Acclaimed selection.
- document.querySelectorAll('.quick-nav a[href="#filters"]').forEach(a=>a.remove());
-})();
-</script>
-<script id="cineverse-expanded-rankings">
-(async()=>{
- async function fetchRanked(media,element){
-  const pages=await Promise.all(Array.from({length:6},(_,i)=>api('/api/discover?kind=top-rated&media='+media+'&page='+(i+1)).catch(()=>({results:[]}))));
-  const seen=new Set();const items=pages.flatMap(x=>x.results||[]).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;}).map(x=>({...x,media_type:media}));
-  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};
-  cards(element,items,media==='tv'?'No top-rated series found.':'No top-rated movies found.');
- }
- await Promise.all([fetchRanked('movie','topRated'),fetchRanked('tv','topRatedSeries')]);
-})();
-</script>
-<script id="cineverse-local-profile">
-(()=>{const $=id=>document.getElementById(id),key='cineverse_local_profile';let photoData='';const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}};const clean=s=>String(s||'').replace(/[&<>"']/g,'');const show=()=>{const p=read(),btn=$('profileButton');if(p&&p.username){const username=String(p.username).replace(/^@/,'');const displayName=String(p.name||username);btn.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="">':'')+clean(displayName);['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="" class="profile-avatar">':'<div class="profile-preview">◉</div>')+'<span><strong>'+clean(displayName)+'</strong><small>@'+clean(username)+'</small>'+(p.bio?'<small>'+clean(p.bio)+'</small>':'')+'</span>'})}else{btn.textContent='Create Profile';['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML='<span class="muted">Create your Cineverse profile to personalise your Watchlist and Movie Diary.</span>'})}};const open=()=>{const p=read()||{};$('profileHeading').textContent=p.username?'Edit your profile':'Create your profile';$('profileName').value=p.name||'';$('profileUsername').value=p.username||'';$('profileBio').value=p.bio||'';photoData=p.photo||'';$('profilePreview').innerHTML=photoData?'<img src="'+photoData+'" alt="Profile preview">':'<span class="muted">No profile picture selected</span>';$('profileModal').classList.add('show');$('profileModal').setAttribute('aria-hidden','false')};const close=()=>{$('profileModal').classList.remove('show');$('profileModal').setAttribute('aria-hidden','true')};$('profileButton').onclick=open;$('closeProfile').onclick=close;$('profilePhoto').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Choose an image file.');const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement('canvas'),size=256,scale=Math.min(size/img.width,size/img.height);canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#111';ctx.fillRect(0,0,size,size);ctx.drawImage(img,(size-img.width*scale)/2,(size-img.height*scale)/2,img.width*scale,img.height*scale);photoData=canvas.toDataURL('image/jpeg',.76);$('profilePreview').innerHTML='<img src="'+photoData+'" alt="Profile preview">';URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);alert('Could not read this image.')};img.src=url};$('saveProfile').onclick=()=>{const name=$('profileName').value.trim(),username=$('profileUsername').value.trim().replace(/^@/,'').toLowerCase(),bio=$('profileBio').value.trim();if(!name){alert('Please enter your name.');return}if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){alert('Username must be 3–24 characters and may contain letters, numbers, dots, underscores or hyphens.');return}try{localStorage.setItem(key,JSON.stringify({name,username,bio,photo:photoData}));show();close()}catch(_){alert('Profile image is too large. Please choose a smaller image.')}};show();if(!read())open()})();
-</script>
-<script id="cineverse-pwa-registration">
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('CINEVERSE offline support unavailable:', error));
-  });
+<style id="cineverse-phase1-polish">
+/* Phase 1: prevent rating/title collisions and keep card metadata readable */
+.card{min-width:0;overflow:visible}
+.card .poster{isolation:isolate}
+.card h3{max-width:100%;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+.card>.meta{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;min-height:18px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.card>.meta .gold{white-space:nowrap}
+/* Detail preview: stable two-column desktop layout and compact mobile stacking */
+#content .cine-detail-hero{position:relative;isolation:isolate;min-height:clamp(280px,42vw,520px);display:flex;align-items:flex-end;padding:clamp(22px,5vw,64px);background-color:#080808;background-size:cover;background-position:center 35%;overflow:hidden}
+#content .cine-detail-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000e 0%,#0009 52%,#0003 100%),linear-gradient(0deg,#000d,transparent 75%);z-index:-1}
+#content .cine-detail-copy{width:min(760px,100%);position:relative}
+#content .cine-detail-copy h1{font-size:clamp(34px,6vw,72px);line-height:1.04;margin:14px 0}
+#content .cine-detail-copy p{max-width:650px;color:#e1e1e1;font-size:clamp(12px,1.3vw,15px);line-height:1.8}
+#content .detail{align-items:start}
+#content .detail>div{min-width:0}
+#content .detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 22px}
+#content .detail-actions button{min-height:42px;padding:11px 16px;white-space:normal;line-height:1.35}
+#content .detail input,#content .detail textarea,#content .detail select,
+.profile-box input:not([type=file]),.subtitle-search input,.subtitle-search select{
+ background:#101010!important;color:#f5f5f5!important;border:1px solid #555!important;border-radius:8px
 }
-</script>
-<script id="cineverse-awards-subtitles-controller">(()=>{const tabs=[...document.querySelectorAll("[data-award-tab]")],cards=[...document.querySelectorAll("#awardDirectory article")],year=document.getElementById("awardYear"),note=document.getElementById("awardYearNote");for(let y=2026;y>=1929;y--){const o=document.createElement("option");o.value=y;o.textContent=y;year.append(o)}let kind="all";function draw(){cards.forEach(c=>c.hidden=kind!=="all"&&kind!=="winners"&&kind!=="nominees"&&kind!=="stats"&&c.dataset.kind!==kind);note.textContent="Selected ceremony year: "+year.value+". This is the year-wise awards framework; verified winners and nominees will be populated from an authoritative historical dataset. No results are fabricated."}tabs.forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.awardTab;tabs.forEach(x=>x.classList.toggle("active",x===b));draw()}));year.addEventListener("change",draw);draw();const sources=[["SubDL","Bangla priority · broad movie and TV coverage","https://subdl.com/"],["OpenSubtitles","Bangla and multilingual subtitle library","https://www.opensubtitles.com/en/search/subtitles"],["SubtitleVideo","Bengali subtitle search","https://www.subtitlevideo.com/bengali-subtitles-download.php"],["Podnapisi","Multilingual search and release filters","https://www.podnapisi.net/"],["Addic7ed","TV episode-focused community","https://www.addic7ed.com/"],["TVsubtitles","TV series and episode archive","https://www.tvsubtitles.net/"],["YIFY Subtitles","Movie release-specific archive","https://yifysubtitles.ch/"]];const box=document.getElementById("subtitleSources");sources.forEach((v,i)=>{const a=document.createElement("a");a.className="subtitle-source";a.href=v[2];a.target="_blank";a.rel="noopener noreferrer";a.innerHTML='<em>#'+(i+1)+' · '+(i<3?'BANGLA PRIORITY':'GENERAL')+'</em><b>'+v[0]+'</b><small>'+v[1]+'</small>';box.append(a)});function search(){const q=document.getElementById("subtitleQuery").value.trim(),l=document.getElementById("subtitleLanguage").value;if(!q){document.getElementById("subtitleQuery").focus();return}const e=encodeURIComponent(q);window.open("https://subdl.com/search/"+e,"_blank","noopener");window.open("https://www.opensubtitles.com/en/search/subtitles?query="+e+(l==="all"?"":"&languages="+l),"_blank","noopener");if(l==="ben")window.open("https://www.subtitlevideo.com/bengali-subtitles-download.php","_blank","noopener")}document.getElementById("subtitleSearchBtn").addEventListener("click",search);document.getElementById("subtitleQuery").addEventListener("keydown",e=>{if(e.key==="Enter")search()})})();</script><script id="cineverse-cinematic-controller">
-(()=>{const root=document.getElementById('cineverseHero');if(!root)return;let items=[],index=0,timer=null;const $=id=>document.getElementById(id),img=p=>p?'https://image.tmdb.org/t/p/original'+p:'';function draw(){if(!items.length)return;const m=items[index],title=m.title||m.name||'Untitled';root.querySelector('.cine-hero-bg').style.backgroundImage=m.backdrop_path?'url("'+img(m.backdrop_path)+'")':(m.poster_path?'url("'+img(m.poster_path)+'")':'none');$('cineHeroTitle').textContent=title;$('cineHeroMeta').textContent=[(m.release_date||m.first_air_date||'').slice(0,4),m.vote_average?'★ '+Number(m.vote_average).toFixed(1)+'/10':''].filter(Boolean).join('  ·  ');$('cineHeroOverview').textContent=m.overview||'Discover the story, cast and details behind this film.';$('cineHeroIndex').textContent=String(index+1).padStart(2,'0');$('cineHeroTotal').textContent=String(items.length).padStart(2,'0');$('cineHeroDots').innerHTML=items.map((x,i)=>'<button type="button" class="'+(i===index?'active':'')+'" aria-label="Show featured movie '+(i+1)+'" data-slide="'+i+'"></button>').join('');$('cineHeroDots').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.slide);draw();restart()});$('cineHeroExplore').onclick=()=>window.detail&&window.detail(m.id,'movie')}
-function move(n){if(!items.length)return;index=(index+n+items.length)%items.length;draw()}function restart(){clearInterval(timer);timer=setInterval(()=>move(1),7000)}$('cineHeroPrev').onclick=()=>{move(-1);restart()};$('cineHeroNext').onclick=()=>{move(1);restart()};root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
-fetch('/api/popular').then(r=>r.json()).then(d=>{items=(d.results||[]).filter(m=>m.backdrop_path||m.poster_path).slice(0,8);if(!items.length)throw Error('No featured titles');draw();restart()}).catch(()=>{$('cineHeroTitle').textContent='Discover your next favourite film';$('cineHeroOverview').textContent='Explore trending films, acclaimed stories and new discoveries below.'});
-const content=document.getElementById('content');if(content){const observer=new MutationObserver(()=>{const detail=content.querySelector('.detail');if(!detail||content.querySelector('.cine-detail-hero'))return;const titleData=window.cineverseCurrentTitle||{};const poster=detail.querySelector('img')?.src||'';const title=detail.querySelector('h2')?.textContent||titleData.title||titleData.name||'Cinematic Stories';const overview=titleData.overview||detail.querySelector('p')?.textContent||'Explore the story, cast and details.';const meta=detail.querySelector('.eyebrow')?.textContent||'';const backdrop=titleData.backdrop_path?'https://image.tmdb.org/t/p/original'+titleData.backdrop_path:'';const hero=document.createElement('div');hero.className='cine-detail-hero';if(backdrop)hero.style.backgroundImage='url("'+backdrop+'")';hero.innerHTML='<div class="cine-detail-copy"><div class="eyebrow">'+meta+'</div><h1></h1><p></p></div>' ;hero.querySelector('h1').textContent=title;hero.querySelector('p').textContent=overview;content.insertBefore(hero,detail)});observer.observe(content,{childList:true,subtree:true})}
-})();
-</script><script id="cineverse-glass-backdrop-controller">
-(()=>{const hero=document.querySelector('.cine-hero-bg');const apply=()=>{const bg=hero?.style.backgroundImage||'';if(bg&&bg!=='none')document.body.style.setProperty('--cine-backdrop',bg)};if(hero){new MutationObserver(apply).observe(hero,{attributes:true,attributeFilter:['style']});setTimeout(apply,500)};})();
-</script></body></html>+Number(m.revenue).toLocaleString():'Not reported'],['Streaming providers',providerText],['Runtime',runtime?runtime+' minutes':'Not listed']];grid.innerHTML=values.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('');releaseSection.appendChild(grid);releaseSection.querySelector('.eyebrow').classList.add('vision-section-title')}
-const galleryImages=(m.images?.backdrops||[]).slice(0,5).map(x=>'https://image.tmdb.org/t/p/w780'+x.file_path);
-if(galleryImages.length){const gallery=document.createElement('section');gallery.innerHTML='<div class="vision-section-title">Gallery</div><div class="vision-gallery">'+galleryImages.map((src,i)=>'<img class="'+(i===0?'vision-gallery-feature':'')+'" src="'+src+'" alt="'+esc(title)+' still '+(i+1)+'" loading="lazy">').join('')+'<div class="vision-gallery-copy"><div class="eyebrow">'+esc(title)+'</div><p>'+esc(m.overview||'Explore moments from the film.')+'</p></div></div>';detailRoot.appendChild(gallery)}
-document.getElementById('modal').classList.add('show');const similarItems=(similarInfo.results||[]).slice(0,5).map(x=>({...x,media_type:media}));const similarSection=document.createElement('section');similarSection.style.cssText='padding:18px 0;border-top:1px solid #303030;margin-top:20px';similarSection.innerHTML='<div class="eyebrow">More like this</div><h2 style="font-size:25px">Similar Titles</h2><div class="grid" id="similarTitles"></div>';document.querySelector('#content .detail > div:last-child').appendChild(similarSection);cards('similarTitles',similarItems,'No similar titles listed.');
-document.getElementById('markWatched').onclick=()=>{let a=get('watched');if(a.some(x=>x.id===m.id))a=a.filter(x=>x.id!==m.id);else a=[{id:m.id,title,media_type:media,poster_path:m.poster_path,release_date:release,vote_average:m.vote_average},...a];put('watched',a);document.getElementById('markWatched').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHED':'MARK AS WATCHED';render();loadRecommendations()};
-document.getElementById('toggle').onclick=()=>{let a=get('watchlist');if(a.some(x=>x.id===m.id)){a=a.filter(x=>x.id!==m.id)}else{a=[{...m,plannedDate:document.getElementById('plannedDate').value},...a]}put('watchlist',a);document.getElementById('toggle').textContent=a.some(x=>x.id===m.id)?'REMOVE FROM WATCHLIST':'ADD TO WATCHLIST';render()};
-document.getElementById('save').onclick=()=>{let a=get('diary').filter(x=>x.id!==m.id);a.unshift({id:m.id,title,media_type:media,year:release.slice(0,4),rating:document.getElementById('rating').value===''?null:Number(document.getElementById('rating').value),note:document.getElementById('note').value,date:new Date().toISOString().slice(0,10)});put('diary',a);render();document.getElementById('modal').classList.remove('show')};
-}catch(e){alert(e.message)}}
-async function loadRecommendations(){const seed=[...get('watched'),...get('diary'),...get('watchlist')][0];if(!seed){document.getElementById('recommendations').innerHTML='<div class="empty">Add a title to your library to begin recommendations.</div>';return}try{const media=seed.media_type||'movie';const d=await api('/api/similar?id='+seed.id+'&media='+media);cards('recommendations',(d.results||[]).slice(0,10).map(x=>({...x,media_type:media})),'No recommendations found.')}catch(e){document.getElementById('recommendations').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-async function applyFilters(){const media=document.getElementById('filterMedia').value;const p=new URLSearchParams({kind:'filtered',media});[['genre','filterGenre'],['year','filterYear'],['sort','filterSort'],['min_rating','filterRating'],['country','filterCountry'],['language','filterLanguage']].forEach(([k,id])=>{const v=document.getElementById(id).value;if(v)p.set(k,v)});const root=document.getElementById('filterResults');root.innerHTML='<div class="empty">Finding titles…</div>';try{const d=await api('/api/discover?'+p.toString());cards('filterResults',(d.results||[]).map(x=>({...x,media_type:media})),'No titles match those filters.')}catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
-document.getElementById('filterMedia').onchange=e=>{const tv=e.target.value==='tv';const options=tv?[[10759,'Action & Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[99,'Documentary'],[18,'Drama'],[10751,'Family'],[9648,'Mystery'],[10765,'Sci-Fi & Fantasy'],[10768,'War & Politics']]:[[28,'Action'],[12,'Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[18,'Drama'],[14,'Fantasy'],[27,'Horror'],[9648,'Mystery'],[10749,'Romance'],[878,'Science Fiction'],[53,'Thriller']];const select=document.getElementById('filterGenre');select.innerHTML='<option value="">All genres</option>'+options.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')};document.getElementById('applyFilters').onclick=applyFilters;
-function render(){cards('watch',get('watchlist'),'Your watchlist is empty. Open a title and add it here.');cards('watched',get('watched'),'Your watched list is empty. Mark a title as watched from its details.');let d=get('diary');document.getElementById('diaryList').innerHTML=d.length?d.map(x=>`<div class="row"><span><strong>${esc(x.title)}</strong> (${esc(x.year)})<br><small>${esc(x.date)} · ${esc(x.note||'')}</small></span><span>${x.rating==null?'—':'★ '+x.rating+'/10'}</span></div>`).join(''):'<div class="empty">Your diary is empty.</div>';let rated=d.filter(x=>x.rating!==null);document.getElementById('stats').textContent=`${d.length} films logged · ${get('watchlist').length} in watchlist · ${get('watched').length} watched · Average personal rating: ${rated.length?(rated.reduce((s,x)=>s+x.rating,0)/rated.length).toFixed(1)+'/10':'—'}`}
-document.getElementById('providerCountry').onchange=e=>{providerCountry=e.target.value};document.getElementById('search').onclick=search;
-const boxYear=document.getElementById('boxOfficeYear');for(let y=new Date().getFullYear();y>=1980;y--)boxYear.add(new Option(y,y));boxYear.value=String(new Date().getFullYear()-1);
-async function loadBoxOffice(){const year=boxYear.value;const root=document.getElementById('boxOffice');root.innerHTML='<div class="empty">Loading '+esc(year)+' box office…</div>';try{const d=await api('/api/discover?kind=box-office&year='+encodeURIComponent(year));const a=(d.results||[]).map(x=>({...x,media_type:'movie'}));cache={...cache,...Object.fromEntries(a.map(x=>[x.id,x]))};cards('boxOffice',a,'No reported box-office records for '+year+'.')}catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>';root.closest('section').hidden=true}}
-boxYear.addEventListener('change',loadBoxOffice);
-document.getElementById('q').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(liveSearch,280)});
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}if(e.key==='Escape')hideSearchResults()});
-document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideSearchResults()});document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('show');document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('show')};render();load();loadAnnual();loadCollection('/api/trending?media=movie&time=week','trendingMovies','No trending titles found.');loadCollection('/api/discover?kind=filtered&media=tv&sort=popularity.desc','tvTitles','No TV shows found.');loadCollection('/api/discover?kind=critically-acclaimed','criticallyTitles','No acclaimed titles found.');loadCollection('/api/discover?kind=hidden-gems','hiddenGemTitles','No hidden gems found.');loadRecommendations();loadBoxOffice();loadCollection('/api/discover?kind=top-rated','topRated','No top-rated movies found.');loadCollection('/api/upcoming','upcomingMovies','No upcoming movies listed.');loadCollection('/api/discover?kind=anticipated','anticipatedMovies','No upcoming anticipated movies listed.');
-</script>
-<script>
-/* Full-page detail experience, diary reactions, watchlist chronology, sharing and theme */
-(function(){
- const $=id=>document.getElementById(id);
- const originalDetail=window.detail;
- const today=()=>new Date().toISOString().slice(0,10);
- const niceDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
- const read=k=>JSON.parse(localStorage.getItem('wbm_'+k)||'[]');
- const write=(k,v)=>localStorage.setItem('wbm_'+k,JSON.stringify(v));
- const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const oldRender=window.render;
- window.render=function(){
-   if(typeof oldRender==='function')oldRender();
-   const root=$('watch'); if(!root)return;
-   const list=read('watchlist');
-   if(!list.length){root.innerHTML='<div class="empty">Your watchlist is empty. Open a title and add it here.</div>';return}
-   root.innerHTML=list.map(m=>{
-    const title=m.title||m.name||'Untitled', added=m.addedAt||m.added_at||null;
-    return '<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img loading="lazy" src="https://image.tmdb.org/t/p/w185'+m.poster_path+'" alt="">':'')+'</div><div><h3>'+safe(title)+'</h3><div class="meta">'+safe((m.release_date||'').slice(0,4))+' · ★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</div><div class="meta">Plan to watch: '+safe(niceDate(m.plannedDate||today()))+'</div></div><div class="watch-added">'+(added?'<strong>'+Math.max(0,Math.floor((Date.now()-new Date(added).getTime())/86400000))+' days ago</strong>Added '+safe(niceDate(added.slice(0,10))):'<strong>Recently added</strong>')+'</div></article>';
-   }).join('');
-   root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media));
- };
- window.detail=async function(id,media='movie'){
-   await originalDetail(id,media);
-   const modal=$('modal'),content=$('content');
-   modal.classList.add('show');
-   const movie=cache?.[id]||null;
-   const dateInput=$('plannedDate');
-   if(dateInput){
-     const saved=read('watchlist').find(x=>x.id===Number(id)||String(x.id)===String(id));
-     dateInput.value=saved?.plannedDate||today();
-     dateInput.addEventListener('change',()=>{
-       const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
-       if(i>=0){a[i].plannedDate=dateInput.value;write('watchlist',a);window.render()}
-     });
-   }
-   const title=content.querySelector('.detail h2')?.textContent||'Cineverse';
-   const meta=content.querySelector('.detail .eyebrow');
-   if(meta&&movie?.genres?.length)meta.innerHTML='<span>'+safe((movie.release_date||movie.first_air_date||'').slice(0,4))+'</span>'+movie.genres.map(g=>'<span class="genre-chip">'+safe(g.name)+'</span>').join('');
-   const cast=content.querySelector('.detail p b');
-   if(cast&&movie?.credits?.cast){
-     const p=cast.parentElement;p.innerHTML='<b>Cast:</b><br>'+movie.credits.cast.slice(0,10).map(c=>'<span class="cast-chip">'+safe(c.name)+'</span>').join('');
-   }
-   const detailColumn=content.querySelector('.detail>div:last-child');
-   if(!detailColumn)return;
-   const originalRating=detailColumn.querySelector('#rating');
-   if(originalRating)originalRating.step='0.1';
-   const existing=read('diary').find(x=>String(x.id)===String(id));
-   const actions=document.createElement('div');actions.className='detail-actions';
-   actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
-   const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
-   const watchButton=detailColumn.querySelector('#toggle');
-   if(watchButton)watchButton.onclick=()=>{
-    const a=read('watchlist');const i=a.findIndex(x=>String(x.id)===String(id));
-    if(i>=0)a.splice(i,1);else a.unshift({...cache[id],plannedDate:$('plannedDate')?.value||today(),addedAt:new Date().toISOString()});
-    write('watchlist',a);watchButton.textContent=i>=0?'ADD TO WATCHLIST':'REMOVE FROM WATCHLIST';window.render();
-   };
-   const saveButton=detailColumn.querySelector('#save');
-   if(saveButton)saveButton.onclick=()=>{
-    const a=read('diary'),prior=a.find(x=>String(x.id)===String(id));
-    const item={...(prior||{}),id:Number(id),title,media_type:media,year:(cache[id]?.release_date||cache[id]?.first_air_date||'').slice(0,4),rating:$('rating').value===''?null:Number($('rating').value),note:$('note').value,date:prior?.date||today()};
-    const next=[item,...a.filter(x=>String(x.id)!==String(id))];write('diary',next);window.render();$('modal').classList.remove('show');
-   };
-
-   $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
-   const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
-   async function makeShare(){
-    if(!posterUrl)throw new Error('Poster unavailable');
-    const img=new Image();img.crossOrigin='anonymous';img.src=posterUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load poster image'))});
-    const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#050505';ctx.fillRect(0,0,900,1200);
-    const scale=Math.min(650/img.width,850/img.height);const w=img.width*scale,h=img.height*scale;
-    ctx.drawImage(img,125,55,w,h);
-    const rating=$('rating')?.value||existing?.rating||'—';
-    ctx.fillStyle='#d5b77e';ctx.textAlign='center';ctx.font='600 34px Arial';ctx.fillText(title.slice(0,42),450,1000);
-    ctx.fillStyle='#fff';ctx.font='28px Arial';ctx.fillText('MY RATING  '+rating+'/10',450,1055);
-    ctx.fillStyle='#999';ctx.font='18px Arial';ctx.fillText('CINEVERSE',450,1135);
-    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   }
-   $('savePoster').onclick=async()=>{try{const blob=await makeShare();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
-   $('sharePoster').onclick=async()=>{try{const blob=await makeShare();const file=new File([blob],'cineverse-'+id+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({title,files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();alert('Poster saved. You can now attach it in Instagram or WhatsApp.')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
-   // Trailer and scene-still gallery removed because TMDb metadata cannot guarantee official studio sources.
-   // Put the detail page's navigation controls at the top.
-   const close=$('close');if(close){close.textContent='← BACK';close.onclick=()=>modal.classList.remove('show')}
- };
- // Add an explicit back-to-top experience when the detail overlay is open.
- const theme=$('themeToggle');
- const setTheme=light=>{document.body.classList.toggle('light-mode',light);localStorage.setItem('cineverse-theme',light?'light':'dark');if(theme)theme.textContent=light?'Switch to Pure Black':'Switch to Light Mode'};
- setTheme(localStorage.getItem('cineverse-theme')==='light');
- if(theme)theme.onclick=()=>setTheme(!document.body.classList.contains('light-mode'));
- // Persist add date and default planned date when watchlist is changed.
- const watchToggle=$('toggle');
- // Search supports people as well as movie/TV titles.
- const originalRenderResults=window.renderSearchResults;
- if(typeof originalRenderResults==='function'){
-  window.renderSearchResults=function(items){
-   const box=$('searchResults');
-   const people=items.filter(x=>x.media_type==='person');
-   const titles=items.filter(x=>x.media_type!=='person');
-   originalRenderResults(titles);
-   if(people.length){const html=people.slice(0,4).map(p=>'<button class="search-result person-result" data-person="'+p.id+'"><span><b>'+safe(p.name)+'</b><br><span class="sr-meta">Actor / Director</span></span></button>').join('');box.insertAdjacentHTML('beforeend',html);box.hidden=false;box.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.person))}
-  };
- }
- async function openPerson(id){
-  try{const d=await fetch('/api/person?id='+encodeURIComponent(id)).then(r=>r.json());const content=$('content');content.innerHTML='<div class="eyebrow">Actor · Actress · Director</div><h2>'+safe(d.name)+'</h2><p class="muted">'+safe(d.biography||'')+'</p><h2 style="font-size:25px">Filmography</h2><div class="grid" id="personFilms"></div>';$('modal').classList.add('show');const root=$('personFilms');const a=(d.credits?.cast||[]).concat(d.credits?.crew||[]).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).slice(0,30);root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+(m.media_type||'movie')+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+'</div></article>').join('');root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media||'movie'))}catch(e){alert('Could not load person details')}
- }
- // Anime: distinct movie and series sub-tabs, Japanese original-language filter + animation genre.
- async function loadAnime(media='movie'){
-  document.querySelectorAll('[data-anime]').forEach(b=>b.classList.toggle('active',b.dataset.anime===media));
-  const root=$('animeTitles');root.innerHTML='<div class="empty">Loading anime '+(media==='movie'?'movies':'series')+'…</div>';
-  try{const genre=media==='movie'?'16':'16';const d=await fetch('/api/discover?kind=filtered&media='+media+'&genre='+genre+'&language=ja&sort=popularity.desc').then(r=>r.json());const a=(d.results||[]).map(x=>({...x,media_type:media}));root.innerHTML=a.map(m=>'<article class="card" data-id="'+m.id+'" data-media="'+media+'"><div class="poster">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w500'+m.poster_path+'" alt="">':'')+'</div><h3>'+safe(m.title||m.name)+'</h3><div class="meta">'+safe((m.release_date||m.first_air_date||'').slice(0,4))+' · ★ '+Number(m.vote_average||0).toFixed(1)+'</div></article>').join('')||'<div class="empty">No anime titles found.</div>';root.querySelectorAll('.card').forEach(c=>c.onclick=()=>window.detail(c.dataset.id,c.dataset.media))}catch(e){root.innerHTML='<div class="empty">Anime discovery unavailable.</div>'}
- }
- document.querySelectorAll('[data-anime]').forEach(b=>b.onclick=()=>loadAnime(b.dataset.anime));
- loadAnime('movie');
- // Stamp existing watchlist records on first render so chronology remains stable.
- const existingWatch=read('watchlist').map(x=>({...x,addedAt:x.addedAt||x.added_at||new Date().toISOString(),plannedDate:x.plannedDate||today()}));write('watchlist',existingWatch);
- if(typeof oldRender==='function')window.render();
-})();
-</script>
-
-<script>
-(()=>{
- const root=document.getElementById('movieNewsGrid');if(!root)return;
- const $=id=>document.getElementById(id);let all=[],active='all';
- const escNews=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const category=a=>{const t=(a.title+' '+a.excerpt).toLowerCase();if(/box office|box-office|grosses|opening weekend|ticket sales|earnings/.test(t))return'boxoffice';if(/oscar|academy award|bafta|golden globe|cannes|venice film festival|berlinale|sundance|festival|award/.test(t))return'awards';if(/review|critic|critics|first reaction|verdict/.test(t))return'reviews';if(/cast|casting|joins|star in|starring|lead role|director attached/.test(t))return'casting';if(/trailer|teaser|release date|premiere|coming to theaters|streaming date/.test(t))return'releases';return'industry'};
- const dateText=v=>{if(!v)return'Latest';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric'})};
- function render(){const q=($('movieNewsSearch').value||'').toLowerCase().trim();const items=all.filter(a=>(active==='all'||category(a)===active)&&(!q||(a.title+' '+a.excerpt+' '+a.source).toLowerCase().includes(q)));root.innerHTML=items.length?items.map(a=>'<article class="news-card">'+(a.image?'<img loading="lazy" src="'+escNews(a.image)+'" alt="" onerror="this.style.display=\'none\'">':'<div class="news-card-placeholder"></div>')+'<div class="news-copy"><div class="news-source">'+escNews(a.source)+' · '+category(a).replace('boxoffice','Box Office')+'</div><h3>'+escNews(a.title)+'</h3><div class="news-date">'+escNews(dateText(a.date))+'</div>'+(a.excerpt?'<p>'+escNews(a.excerpt)+'</p>':'')+'<a href="'+escNews(a.link)+'" target="_blank" rel="noopener noreferrer">Read full story ↗</a></div></article>').join(''):'<div class="empty">No stories match this filter. Try another category or search.</div>';$('movieNewsUpdated').textContent=items.length+' stories shown · '+all.length+' collected';}
- async function load(){root.innerHTML='<div class="empty">Collecting latest movie news…</div>';$('refreshMovieNews').disabled=true;try{const r=await fetch('/api/movie-news');if(!r.ok)throw new Error('News feed request failed');const d=await r.json();all=d.articles||[];render();$('movieNewsUpdated').textContent=all.length+' stories · Updated '+new Date(d.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('movieNewsSources').textContent='Sources: '+(d.sources||[]).join(' · ')+(d.failedSources?.length?' · Temporarily unavailable: '+d.failedSources.join(', '):'');}catch(e){root.innerHTML='<div class="empty">Movie news is temporarily unavailable. Please try again.</div>';$('movieNewsUpdated').textContent='Could not load news';}finally{$('refreshMovieNews').disabled=false;}}
- $('movieNewsFilters').addEventListener('click',e=>{const b=e.target.closest('[data-news-filter]');if(!b)return;active=b.dataset.newsFilter;document.querySelectorAll('[data-news-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
- $('movieNewsSearch').addEventListener('input',render);$('refreshMovieNews').addEventListener('click',load);load();
-})();
-</script>
-<style id="cineverse-polish">
-.site-header{justify-content:center!important;min-height:94px!important;padding:20px 0 10px!important}
-.site-header .brand{font-size:clamp(30px,4vw,42px)!important;letter-spacing:5px!important;text-align:center}
-.quick-nav{gap:9px!important;padding:14px 0 18px!important}
-.quick-nav a{font-size:12px!important;font-weight:600!important;letter-spacing:.45px!important;padding:11px 16px!important;background:#0b0b0b;border-color:#303030!important}
-.search input{background:#101010!important;color:#fff!important;border:1px solid #383838!important}
-.search input::placeholder{color:#aaa!important}
-.discovery-toggle-row{display:flex;justify-content:flex-end;margin-top:10px}
-.discovery-toggle,.shelf-more{background:#101010;color:#ddd;border:1px solid #353535;border-radius:999px;padding:9px 15px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
-.discovery-toggle:hover,.shelf-more:hover{border-color:#aaa;color:#fff}
-#filters{display:none;padding:18px;margin:10px 0 22px;border:1px solid #292929;border-radius:16px;background:#080808}
-#filters.discovery-open{display:block}
-#filters h2{font-size:24px}
-.shelf-more-wrap{display:flex;justify-content:center;margin:22px 0 0}
-.shelf-more{min-width:132px}
-.shelf-collapsed>.card:nth-child(n+8){display:none}
-.shelf-collapsed>.card:nth-child(n+9):nth-last-child(-n+0){display:none}
-.anticipated-controls{display:flex;gap:9px;margin:18px 0}
-.anticipated-controls select{background:#101010;color:#eee;border:1px solid #333;border-radius:9px;padding:10px 13px}
-.anticipated-year-group{padding:15px 0 26px;border-top:1px solid var(--line)}
-.anticipated-year-group h3{font:24px 'Playfair Display',serif;margin:0 0 15px}
-.anticipated-month{margin:0 0 22px}
-.anticipated-month h4{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
-#boxOffice .card .boxoffice-figure{font-size:10px;color:var(--gold);margin-top:5px}
-#boxOfficeYear{border-radius:9px!important}
-.detail .meta,.detail p,.detail .label{font-size:14px!important;line-height:1.8}
-.detail .label{font-size:11px!important}
-.detail-actions button,.detail #toggle,.detail #markWatched,.detail #save{border-radius:12px!important}
-#content .detail button.btn{background:#171717!important;color:#eee!important;border:1px solid #3b3b3b!important}
-#content .detail button.btn:hover{background:#242424!important}
-#content .detail #toggle{background:#e6e6e6!important;color:#111!important;border-color:#e6e6e6!important}
-#content .detail #markWatched{background:#171717!important;color:#ddd!important;border-color:#444!important}
-#movieNews{display:none}
-body.news-view #movieNews{display:block}
-body.news-view .wrap>section:not(#movieNews){display:none!important}
-body.news-view .wrap>.search-wrap{display:none!important}
-body.news-view .wrap>footer{display:none}
-body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
-@media(max-width:700px){.site-header{min-height:76px!important}.site-header .brand{font-size:29px!important}.quick-nav a{font-size:11px!important;padding:10px 13px!important}.anticipated-controls{flex-wrap:wrap}.anticipated-controls select{flex:1;min-width:120px}}
-</style>
-<script id="cineverse-polish-script">
-(()=>{
- const $=id=>document.getElementById(id);
- const shelfIds=['movies','trendingMovies','recommendations','tvTitles','hiddenGemTitles','criticallyTitles','boxOffice','topRated','topRatedSeries','upcomingMovies','animeTitles'];
- const hookMap={
- 'blade runner 2049':'A lonely replicant searches for truth in a world built on artificial memories.',
- 'dune':'A young heir confronts destiny, power and survival on a desert planet.',
- 'dune: part two':'A messianic uprising tests love, loyalty and the cost of prophecy.',
- 'oppenheimer':'A brilliant physicist faces the moral weight of creating a world-changing weapon.',
- 'interstellar':'A father crosses the cosmos in a desperate search for humanity’s future.',
- 'avatar':'An outsider is torn between his mission and the world he learns to love.',
- 'the dark knight':'A city’s fragile order collapses under a criminal who turns morality into a weapon.',
- 'inception':'A thief enters dreams to plant an idea that may change everything.',
- 'arrival':'A linguist discovers that understanding an alien language can transform time itself.',
- 'parasite':'Two families collide in a sharp struggle over class, ambition and survival.',
- 'whiplash':'An ambitious drummer is pushed toward greatness by an abusive mentor.',
- 'the godfather':'A reluctant son is drawn into the family business of power and violence.',
- 'spirited away':'A young girl must find courage in a mysterious world of spirits.',
- 'mad max: fury road':'A desperate escape across a wasteland becomes a fight for freedom.',
- '1917':'Two soldiers race across enemy territory to deliver a message that could save hundreds.',
- 'gravity':'An astronaut fights isolation and impossible odds after disaster in orbit.',
- 'blade runner':'A detective questions what makes someone human while hunting artificial people.',
- 'the grand budapest hotel':'A hotel concierge and his protégé become entangled in theft and upheaval.',
- 'everything everywhere all at once':'An overwhelmed laundromat owner faces infinite versions of her life.',
- 'eternal sunshine of the spotless mind':'A fractured couple tries to erase the memories that still define them.'
- };
- function hookFor(title){
-  const t=String(title||'').toLowerCase();
-  for(const [k,v] of Object.entries(hookMap))if(t===k||t.startsWith(k+':'))return v;
-  if(/love|romance|heart/.test(t))return 'A relationship is tested by longing, change and the choices people make.';
-  if(/war|soldier|battle/.test(t))return 'Ordinary lives are caught in the human cost of conflict.';
-  if(/space|planet|galaxy|star/.test(t))return 'A journey beyond familiar worlds becomes a test of human limits.';
-  if(/memory|dream|mind|identity/.test(t))return 'A search for identity blurs the boundary between memory and reality.';
-  if(/murder|killer|detective|crime/.test(t))return 'A mystery exposes the hidden motives beneath ordinary appearances.';
-  if(/family|father|mother|son|daughter/.test(t))return 'A family is reshaped by loyalty, conflict and difficult truths.';
-  return 'A story about human choices, hidden motives and the consequences that follow.';
- }
- function decorate(root){
-  if(!root)return;
-  root.querySelectorAll('.card').forEach(card=>{
-   if(card.querySelector('.film-hook'))return;
-   const title=card.querySelector('h3')?.textContent||'';
-   const p=document.createElement('p');p.className='film-hook';p.textContent=hookFor(title);card.append(p);
-  });
- }
- function installShelf(root){
-  if(!root||root.hidden)return;
-  const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
-  let wrap=root.nextElementSibling;
-  if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
-  let btn=wrap.querySelector('button');
-  if(items.length>7){if(!btn){btn=document.createElement('button');btn.type='button';btn.className='shelf-more';wrap.append(btn);}btn.textContent=root.dataset.expanded==='1'?'Show Less':'See More';btn.onclick=()=>{root.dataset.expanded=root.dataset.expanded==='1'?'0':'1';installShelf(root)};}
-  else wrap.replaceChildren();
- }
- const observer=new MutationObserver(records=>{for(const record of records){const root=record.target.closest?.('.grid');if(root&&shelfIds.includes(root.id)){decorate(root);installShelf(root);}}});
- shelfIds.forEach(id=>{const root=$(id);if(root)observer.observe(root,{childList:true});});
- shelfIds.forEach(id=>{decorate($(id));installShelf($(id))});
-// Load a broad multi-page anticipated catalogue (up to 150 titles).
- const antYearSelect=$('anticipatedYear'),antMonthSelect=$('anticipatedMonth'),groups=$('anticipatedGroups');
- async function loadAnticipatedCatalogue(){
-  if(!groups)return;groups.innerHTML='<div class="empty">Collecting up to 150 upcoming films…</div>';
-  const years=antYearSelect?.value&&antYearSelect.value!=='all'?[Number(antYearSelect.value)]:[2027,2028,2029];
-  try{
-   const batches=await Promise.all(years.flatMap(y=>Array.from({length:5},(_,i)=>api('/api/discover?kind=anticipated&media=movie&year='+y+'&page='+(i+1)).catch(()=>({results:[]})))));
-   const seen=new Set(),items=batches.flatMap(x=>x.results||[]).filter(m=>m.release_date&&new Date(m.release_date)>=new Date(new Date().toISOString().slice(0,10))&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>(a.release_date||'').localeCompare(b.release_date||'')).slice(0,150).map(m=>({...m,media_type:'movie'}));
-   cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};
-   const month=antMonthSelect?.value||'all';const filtered=items.filter(m=>month==='all'||Number(m.release_date.slice(5,7))===Number(month));
-   groups.replaceChildren();
-   if(!filtered.length){groups.innerHTML='<div class="empty">No upcoming titles with confirmed dates in this selection yet.</div>';return;}
-   const byYear={};filtered.forEach(m=>{const y=m.release_date.slice(0,4);(byYear[y]??=[]).push(m)});
-   Object.entries(byYear).forEach(([y,list])=>{const section=document.createElement('div');section.className='anticipated-year-group';const h=document.createElement('h3');h.textContent=y+' · '+list.length+' titles';const grid=document.createElement('div');grid.className='grid';grid.id='anticipated-'+y;section.append(h,grid);groups.append(section);cards(grid.id,list,'No titles');decorate(grid);installShelf(grid);});
-  }catch(e){groups.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(antYearSelect){antYearSelect.innerHTML='<option value="all">All years · 2027–2029</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>';antYearSelect.onchange=loadAnticipatedCatalogue;}
- if(antMonthSelect)antMonthSelect.onchange=loadAnticipatedCatalogue;
- loadAnticipatedCatalogue();
- // The search row remains minimal; no theme switch beside Search.
-
- // Advanced Discovery is a collapsible panel directly below search.
- const filters=$('filters'),searchWrap=document.querySelector('.search-wrap');
- if(filters&&searchWrap&&!searchWrap.contains(filters))searchWrap.append(filters);
- $('advancedToggle')?.addEventListener('click',()=>{const open=filters.classList.toggle('discovery-open');$('advancedToggle').setAttribute('aria-expanded',String(open));$('advancedToggle').textContent=(open?'−':'＋')+' Advanced Discovery';filters.scrollIntoView({behavior:'smooth',block:'nearest'});});
- // Dedicated Movie News, Watchlist and Diary pages.
- function syncPages(){const h=location.hash;document.body.classList.toggle('news-view',h==='#movieNews');document.body.classList.toggle('library-view',h==='#watchlist'||h==='#diary');document.body.classList.toggle('watchlist-view',h==='#watchlist');document.body.classList.toggle('diary-view',h==='#diary');}
- window.addEventListener('hashchange',syncPages);syncPages();
- // Journal Selection: selector covers the current year and four previous years.
- const annual=$('annual'),journalYearSelect=$('annualYear');
- async function loadAnnualYear(y){
-  if(!annual)return;
-  annual.innerHTML='<div class="empty">Loading Journal Selection '+y+'…</div>';
-  try{const d=await api('/api/discover?kind=annual&year='+y+'&page=1');const items=(d.results||[]).map(m=>({...m,media_type:'movie'}));cache={...cache,...Object.fromEntries(items.map(m=>[m.id,m]))};cards('annual',items,'No ranked titles available for '+y+'.');decorate(annual);installShelf(annual);}
-  catch(e){annual.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(journalYearSelect){const now=new Date().getFullYear();for(let y=now;y>=now-4;y--)journalYearSelect.add(new Option(y,y));journalYearSelect.value=String(now);journalYearSelect.onchange=()=>loadAnnualYear(journalYearSelect.value);loadAnnualYear(now);}
- // All-Time and yearly worldwide box office, with explicit worldwide revenue labels.
- const boxYear=$('boxOfficeYear');
- async function loadBoxOfficeSelection(){
-  const year=boxYear?.value||'all',root=$('boxOffice');if(!root)return;
-  root.innerHTML='<div class="empty">Loading '+(year==='all'?'all-time':'')+' worldwide box office…</div>';
-  try{
-   const d=await api('/api/discover?kind=box-office'+(year==='all'?'':'&year='+encodeURIComponent(year)));
-   const items=(d.results||[]).map(x=>({...x,media_type:'movie'}));
-   cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards('boxOffice',items,'No reported box-office records found.');
-   await Promise.all(items.slice(0,8).map(async m=>{try{const t=await api('/api/title?id='+m.id+'&media=movie');const card=root.querySelector('[data-id="'+m.id+'"]');if(card&&t.revenue){const n=document.createElement('div');n.className='boxoffice-figure';n.textContent='Worldwide gross · $'+Number(t.revenue).toLocaleString('en-US');card.append(n)}}catch(_){}}));
-   decorate(root);installShelf(root);
-  }catch(e){root.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
- }
- if(boxYear){if(!boxYear.querySelector('option[value="all"]'))boxYear.add(new Option('All-Time','all'),0);boxYear.value='all';boxYear.onchange=loadBoxOfficeSelection;loadBoxOfficeSelection();}
- // Add a See More control to each month shelf in Most Anticipated.
-
- // Curated craft collections: 20 titles per discipline, selected for their craft.
- const collections={
- craftVisuals:['Blade Runner 2049','Dune','Dune: Part Two','The Revenant','1917','Lawrence of Arabia','The Tree of Life','Roma','The Grand Budapest Hotel','In the Mood for Love','Hero','Crouching Tiger, Hidden Dragon','Mad Max: Fury Road','Portrait of a Lady on Fire','Barry Lyndon','Days of Heaven','The Assassination of Jesse James by the Coward Robert Ford','The Fall','The Batman','Life of Pi'],
- craftSound:['Dune','Oppenheimer','Interstellar','Whiplash','The Sound of Metal','Baby Driver','A Quiet Place','Blade Runner 2049','Dunkirk','The Zone of Interest','Amadeus','Once','La La Land','Birdman','Gravity','The Social Network','Apocalypse Now','2001: A Space Odyssey','The Conversation','The Lord of the Rings: The Fellowship of the Ring'],
- craftVfx:['Avatar','Avatar: The Way of Water','Interstellar','Gravity','The Matrix','Jurassic Park','Inception','Blade Runner 2049','Dune','Dune: Part Two','Everything Everywhere All at Once','Life of Pi','Mad Max: Fury Road','The Lord of the Rings: The Return of the King','District 9','Ex Machina','Children of Men','Terminator 2: Judgment Day','King Kong','The Abyss'],
- craftStory:['The Dark Knight','Inception','Parasite','12 Angry Men','The Godfather','The Godfather Part II','Pulp Fiction','Eternal Sunshine of the Spotless Mind','Arrival','The Social Network','Memento','The Shawshank Redemption','There Will Be Blood','No Country for Old Men','The Truman Show','A Separation','Chinatown','Before Sunrise','Her','Everything Everywhere All at Once']
- };
- async function loadCurated(id,titles){
-  const root=$(id);if(!root)return;const results=await Promise.all(titles.map(async title=>{try{const d=await api('/api/search?q='+encodeURIComponent(title));return (d.results||[]).find(x=>x.media_type==='movie'&&((x.title||'').toLowerCase()===title.toLowerCase()))||(d.results||[]).find(x=>x.media_type==='movie')}catch(_){return null}}));
-  const seen=new Set(),items=results.filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({...x,media_type:'movie'}));
-  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};cards(id,items,'This collection is being updated.');decorate(root);installShelf(root);
- }
- Object.entries(collections).forEach(([id,titles])=>loadCurated(id,titles));
- // Hooks on all existing and newly rendered cards, without changing Critically Acclaimed selection.
- document.querySelectorAll('.quick-nav a[href="#filters"]').forEach(a=>a.remove());
-})();
-</script>
-<script id="cineverse-expanded-rankings">
-(async()=>{
- async function fetchRanked(media,element){
-  const pages=await Promise.all(Array.from({length:6},(_,i)=>api('/api/discover?kind=top-rated&media='+media+'&page='+(i+1)).catch(()=>({results:[]}))));
-  const seen=new Set();const items=pages.flatMap(x=>x.results||[]).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;}).map(x=>({...x,media_type:media}));
-  cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};
-  cards(element,items,media==='tv'?'No top-rated series found.':'No top-rated movies found.');
- }
- await Promise.all([fetchRanked('movie','topRated'),fetchRanked('tv','topRatedSeries')]);
-})();
-</script>
-<script id="cineverse-local-profile">
-(()=>{const $=id=>document.getElementById(id),key='cineverse_local_profile';let photoData='';const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(_){return null}};const clean=s=>String(s||'').replace(/[&<>"']/g,'');const show=()=>{const p=read(),btn=$('profileButton');if(p&&p.username){const username=String(p.username).replace(/^@/,'');const displayName=String(p.name||username);btn.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="">':'')+clean(displayName);['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML=(p.photo?'<img src="'+p.photo+'" alt="" class="profile-avatar">':'<div class="profile-preview">◉</div>')+'<span><strong>'+clean(displayName)+'</strong><small>@'+clean(username)+'</small>'+(p.bio?'<small>'+clean(p.bio)+'</small>':'')+'</span>'})}else{btn.textContent='Create Profile';['profileSummary','diaryProfileSummary'].forEach(id=>{const root=$(id);if(root)root.innerHTML='<span class="muted">Create your Cineverse profile to personalise your Watchlist and Movie Diary.</span>'})}};const open=()=>{const p=read()||{};$('profileHeading').textContent=p.username?'Edit your profile':'Create your profile';$('profileName').value=p.name||'';$('profileUsername').value=p.username||'';$('profileBio').value=p.bio||'';photoData=p.photo||'';$('profilePreview').innerHTML=photoData?'<img src="'+photoData+'" alt="Profile preview">':'<span class="muted">No profile picture selected</span>';$('profileModal').classList.add('show');$('profileModal').setAttribute('aria-hidden','false')};const close=()=>{$('profileModal').classList.remove('show');$('profileModal').setAttribute('aria-hidden','true')};$('profileButton').onclick=open;$('closeProfile').onclick=close;$('profilePhoto').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Choose an image file.');const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement('canvas'),size=256,scale=Math.min(size/img.width,size/img.height);canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');ctx.fillStyle='#111';ctx.fillRect(0,0,size,size);ctx.drawImage(img,(size-img.width*scale)/2,(size-img.height*scale)/2,img.width*scale,img.height*scale);photoData=canvas.toDataURL('image/jpeg',.76);$('profilePreview').innerHTML='<img src="'+photoData+'" alt="Profile preview">';URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);alert('Could not read this image.')};img.src=url};$('saveProfile').onclick=()=>{const name=$('profileName').value.trim(),username=$('profileUsername').value.trim().replace(/^@/,'').toLowerCase(),bio=$('profileBio').value.trim();if(!name){alert('Please enter your name.');return}if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){alert('Username must be 3–24 characters and may contain letters, numbers, dots, underscores or hyphens.');return}try{localStorage.setItem(key,JSON.stringify({name,username,bio,photo:photoData}));show();close()}catch(_){alert('Profile image is too large. Please choose a smaller image.')}};show();if(!read())open()})();
-</script>
-<script id="cineverse-pwa-registration">
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('CINEVERSE offline support unavailable:', error));
-  });
+#content .detail input::placeholder,#content .detail textarea::placeholder,
+.profile-box input::placeholder,.subtitle-search input::placeholder{color:#aaa!important;opacity:1}
+#content .detail input:focus,#content .detail textarea:focus,#content .detail select:focus,
+.profile-box input:focus,.subtitle-search input:focus,.subtitle-search select:focus{
+ border-color:#d0b27b!important;outline:2px solid #d0b27b35;outline-offset:1px
 }
-</script>
-<script id="cineverse-awards-subtitles-controller">(()=>{const tabs=[...document.querySelectorAll("[data-award-tab]")],cards=[...document.querySelectorAll("#awardDirectory article")],year=document.getElementById("awardYear"),note=document.getElementById("awardYearNote");for(let y=2026;y>=1929;y--){const o=document.createElement("option");o.value=y;o.textContent=y;year.append(o)}let kind="all";function draw(){cards.forEach(c=>c.hidden=kind!=="all"&&kind!=="winners"&&kind!=="nominees"&&kind!=="stats"&&c.dataset.kind!==kind);note.textContent="Selected ceremony year: "+year.value+". This is the year-wise awards framework; verified winners and nominees will be populated from an authoritative historical dataset. No results are fabricated."}tabs.forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.awardTab;tabs.forEach(x=>x.classList.toggle("active",x===b));draw()}));year.addEventListener("change",draw);draw();const sources=[["SubDL","Bangla priority · broad movie and TV coverage","https://subdl.com/"],["OpenSubtitles","Bangla and multilingual subtitle library","https://www.opensubtitles.com/en/search/subtitles"],["SubtitleVideo","Bengali subtitle search","https://www.subtitlevideo.com/bengali-subtitles-download.php"],["Podnapisi","Multilingual search and release filters","https://www.podnapisi.net/"],["Addic7ed","TV episode-focused community","https://www.addic7ed.com/"],["TVsubtitles","TV series and episode archive","https://www.tvsubtitles.net/"],["YIFY Subtitles","Movie release-specific archive","https://yifysubtitles.ch/"]];const box=document.getElementById("subtitleSources");sources.forEach((v,i)=>{const a=document.createElement("a");a.className="subtitle-source";a.href=v[2];a.target="_blank";a.rel="noopener noreferrer";a.innerHTML='<em>#'+(i+1)+' · '+(i<3?'BANGLA PRIORITY':'GENERAL')+'</em><b>'+v[0]+'</b><small>'+v[1]+'</small>';box.append(a)});function search(){const q=document.getElementById("subtitleQuery").value.trim(),l=document.getElementById("subtitleLanguage").value;if(!q){document.getElementById("subtitleQuery").focus();return}const e=encodeURIComponent(q);window.open("https://subdl.com/search/"+e,"_blank","noopener");window.open("https://www.opensubtitles.com/en/search/subtitles?query="+e+(l==="all"?"":"&languages="+l),"_blank","noopener");if(l==="ben")window.open("https://www.subtitlevideo.com/bengali-subtitles-download.php","_blank","noopener")}document.getElementById("subtitleSearchBtn").addEventListener("click",search);document.getElementById("subtitleQuery").addEventListener("keydown",e=>{if(e.key==="Enter")search()})})();</script><script id="cineverse-cinematic-controller">
-(()=>{const root=document.getElementById('cineverseHero');if(!root)return;let items=[],index=0,timer=null;const $=id=>document.getElementById(id),img=p=>p?'https://image.tmdb.org/t/p/original'+p:'';function draw(){if(!items.length)return;const m=items[index],title=m.title||m.name||'Untitled';root.querySelector('.cine-hero-bg').style.backgroundImage=m.backdrop_path?'url("'+img(m.backdrop_path)+'")':(m.poster_path?'url("'+img(m.poster_path)+'")':'none');$('cineHeroTitle').textContent=title;$('cineHeroMeta').textContent=[(m.release_date||m.first_air_date||'').slice(0,4),m.vote_average?'★ '+Number(m.vote_average).toFixed(1)+'/10':''].filter(Boolean).join('  ·  ');$('cineHeroOverview').textContent=m.overview||'Discover the story, cast and details behind this film.';$('cineHeroIndex').textContent=String(index+1).padStart(2,'0');$('cineHeroTotal').textContent=String(items.length).padStart(2,'0');$('cineHeroDots').innerHTML=items.map((x,i)=>'<button type="button" class="'+(i===index?'active':'')+'" aria-label="Show featured movie '+(i+1)+'" data-slide="'+i+'"></button>').join('');$('cineHeroDots').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.slide);draw();restart()});$('cineHeroExplore').onclick=()=>window.detail&&window.detail(m.id,'movie')}
-function move(n){if(!items.length)return;index=(index+n+items.length)%items.length;draw()}function restart(){clearInterval(timer);timer=setInterval(()=>move(1),7000)}$('cineHeroPrev').onclick=()=>{move(-1);restart()};$('cineHeroNext').onclick=()=>{move(1);restart()};root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
-fetch('/api/popular').then(r=>r.json()).then(d=>{items=(d.results||[]).filter(m=>m.backdrop_path||m.poster_path).slice(0,8);if(!items.length)throw Error('No featured titles');draw();restart()}).catch(()=>{$('cineHeroTitle').textContent='Discover your next favourite film';$('cineHeroOverview').textContent='Explore trending films, acclaimed stories and new discoveries below.'});
-const content=document.getElementById('content');if(content){const observer=new MutationObserver(()=>{const detail=content.querySelector('.detail');if(!detail||content.querySelector('.cine-detail-hero'))return;const titleData=window.cineverseCurrentTitle||{};const poster=detail.querySelector('img')?.src||'';const title=detail.querySelector('h2')?.textContent||titleData.title||titleData.name||'Cinematic Stories';const overview=titleData.overview||detail.querySelector('p')?.textContent||'Explore the story, cast and details.';const meta=detail.querySelector('.eyebrow')?.textContent||'';const backdrop=titleData.backdrop_path?'https://image.tmdb.org/t/p/original'+titleData.backdrop_path:'';const hero=document.createElement('div');hero.className='cine-detail-hero';if(backdrop)hero.style.backgroundImage='url("'+backdrop+'")';hero.innerHTML='<div class="cine-detail-copy"><div class="eyebrow">'+meta+'</div><h1></h1><p></p></div>' ;hero.querySelector('h1').textContent=title;hero.querySelector('p').textContent=overview;content.insertBefore(hero,detail)});observer.observe(content,{childList:true,subtree:true})}
+#content .detail input[type=date],#content .detail input[type=number]{color-scheme:dark}
+#content .cine-director-credit{margin:12px 0 18px;padding:13px 15px;border:1px solid #302a20;border-radius:10px;background:#0d0c0a}
+#content .cine-director-credit .label{display:block;margin-bottom:5px;color:#bda16d}
+#content .cine-director-credit strong{font:17px 'Playfair Display',serif;color:#eee}
+#content #visionCastSection{clear:both}
+@media(max-width:700px){
+ #content .cine-detail-hero{min-height:310px;padding:20px 15px;background-position:center}
+ #content .cine-detail-copy h1{font-size:36px}
+ #content .cine-detail-copy p{font-size:12px;line-height:1.65}
+ #content .detail{grid-template-columns:105px minmax(0,1fr);gap:14px}
+ #content .detail-actions{gap:7px}
+ #content .detail-actions button{flex:1 1 130px;min-width:0;font-size:9px;padding:10px}
+}
+</style>
+<style id="cineverse-director-cast-verified">
+#content .cine-people-panel{margin:18px 0 22px;padding:16px;border:1px solid #343434;background:#0b0b0b}
+#content .cine-people-panel .eyebrow{margin-bottom:8px;color:#c5a878;font-size:10px;letter-spacing:2px}
+#content .cine-director-name{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#f0eee9;padding:0;font:600 17px Georgia,serif;cursor:pointer;text-align:left}
+#content .cine-people-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#content .cine-person-link{border:1px solid #3a3a3a;background:#111;color:#ddd;padding:8px 11px;font-size:11px;cursor:pointer}
+#content .cine-person-link:hover,#content .cine-director-name:hover{color:#d8b77a;border-color:#b99a67}
+#content .cine-person-role{display:block;margin-top:4px;color:#999;font-size:10px}
+</style>
+<script id="cineverse-phase1-director-credit">
+(()=>{
+ const previous=window.detail;
+ if(typeof previous!=='function')return;
+ window.detail=async function(id,media='movie'){
+  await previous(id,media);
+  const movie=window.cineverseCurrentTitle;
+  const detailRoot=document.querySelector('#content .detail');
+  if(!movie||!detailRoot)return;
+  detailRoot.querySelector('.cine-people-panel')?.remove();
+  const crew=Array.isArray(movie.credits?.crew)?movie.credits.crew:[];
+  const directors=crew.filter(p=>p.job==='Director'||p.department==='Directing');
+  const director=directors.find(p=>p.job==='Director')||directors[0]||null;
+  const cast=Array.isArray(movie.credits?.cast)?movie.credits.cast:[];
+  const panel=document.createElement('section');
+  panel.className='cine-people-panel';
+  const directorLabel=document.createElement('div');
+  directorLabel.className='eyebrow';
+  directorLabel.textContent='DIRECTOR';
+  panel.appendChild(directorLabel);
+  if(director){
+   const name=document.createElement('button');
+   name.type='button';name.className='cine-director-name';
+   name.textContent=director.name||'Director information';
+   name.addEventListener('click',()=>{if(typeof window.openPerson==='function')window.openPerson(director.id)});
+   panel.appendChild(name);
+   const role=document.createElement('span');role.className='cine-person-role';role.textContent='Director · TMDb';
+   panel.appendChild(role);
+  }else{
+   const missing=document.createElement('p');missing.textContent='Director credit is not listed by TMDb for this title.';
+   panel.appendChild(missing);
+  }
+  const castLabel=document.createElement('div');castLabel.className='eyebrow';castLabel.style.marginTop='18px';castLabel.textContent='CAST · SELECT A NAME TO VIEW PROFILE & FILMOGRAPHY';panel.appendChild(castLabel);
+  const list=document.createElement('div');list.className='cine-people-list';
+  cast.slice(0,12).forEach(person=>{
+   const button=document.createElement('button');button.type='button';button.className='cine-person-link';
+   button.textContent=person.name||'Cast member';
+   button.addEventListener('click',()=>{if(typeof window.openPerson==='function')window.openPerson(person.id)});
+   list.appendChild(button);
+  });
+  if(!cast.length){const missing=document.createElement('p');missing.textContent='Cast information is not available from TMDb for this title.';list.appendChild(missing);}
+  panel.appendChild(list);
+  const castSection=detailRoot.querySelector('#visionCastSection');
+  const rightColumn=detailRoot.querySelector(':scope > div:last-child');
+  if(castSection?.parentNode)castSection.parentNode.insertBefore(panel,castSection);
+  else rightColumn?.insertBefore(panel,rightColumn.firstChild);
+ };
 })();
-</script><script id="cineverse-glass-backdrop-controller">
-(()=>{const hero=document.querySelector('.cine-hero-bg');const apply=()=>{const bg=hero?.style.backgroundImage||'';if(bg&&bg!=='none')document.body.style.setProperty('--cine-backdrop',bg)};if(hero){new MutationObserver(apply).observe(hero,{attributes:true,attributeFilter:['style']});setTimeout(apply,500)};})();
-</script></body></html>
+</script>
+
+</body></html>
