@@ -1016,7 +1016,7 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  'eternal sunshine of the spotless mind':'A fractured couple tries to erase the memories that still define them.'
  };
  function hookFor(title){
-  const t=String(title||'').trim().toLowerCase().replace(/\\s+/g,' ');
+  const t=String(title||'').trim().toLowerCase().replace(/\s+/g,' ');
   const curated={
    'interstellar':'Across the silence of the universe, love remains a force beyond measurement.',
    'the dark knight':'A city learns that justice can demand a price no hero should have to pay.',
