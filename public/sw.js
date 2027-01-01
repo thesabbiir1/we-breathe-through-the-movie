@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cineverse-shell-v1';
+const CACHE_NAME = 'cineverse-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/cineverse-icon.svg'];
 
 self.addEventListener('install', event => {
