@@ -598,7 +598,15 @@ body>.wrap,.wrap{background:transparent!important}
 #content .cine-person-rating strong{color:#d7b77b;font-size:12px}
 #content .cine-person-rating small{grid-column:1/-1;color:#888;font-size:10px}
 @media(max-width:650px){#content .cine-person-hero{grid-template-columns:100px minmax(0,1fr);gap:14px;padding:15px 0}#content .cine-person-photo{width:100px}#content .cine-person-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#content .cine-person-rating-list{grid-template-columns:1fr}}
-</style></head>
+</style>
+<style id="cinema-cosmos-homepage-cleanup">
+/* Homepage: remove editorial one-liners and show exactly two rows of four posters. */
+.wrap section .grid:not(#watch){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px 14px!important}
+.wrap section .grid:not(#watch) .film-hook{display:none!important}
+.wrap section .grid.shelf-collapsed:not(#watch)>.card:nth-child(n+9){display:none!important}
+@media(max-width:700px){.wrap section .grid:not(#watch){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 7px!important}}
+</style>
+</head>
 <body><div class="wrap">
 <header class="site-header"><div class="brand">THE CINEMA COSMOS</div></header>
 <nav class="quick-nav" aria-label="Main sections"><a href="#home" data-main-tab="home">Home</a><a href="#discover" data-main-tab="movies">Movies</a><a href="#tvshows" data-main-tab="tv">TV Shows</a><a href="#awards" data-main-tab="awards">Awards</a><a href="#subtitles" data-main-tab="subtitles">Subtitles</a><a href="#craftSelection" data-main-tab="collections">Collections</a><a href="#watchlist" data-main-tab="library" data-library-page>My Library</a><button type="button" id="profileButton" class="profile-button" aria-label="Open profile">Create Profile</button></nav><nav class="section-subnav" id="sectionSubnav" aria-label="Section navigation"></nav>
@@ -1071,7 +1079,7 @@ body.news-view .quick-nav a[data-news-page]{color:#fff;border-color:#aaa}
  function installShelf(root){
   if(!root||root.hidden)return;
   const items=[...root.children].filter(x=>x.classList.contains('card'));
-  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>7);
+  root.classList.toggle('shelf-collapsed',root.dataset.expanded!=='1'&&items.length>8);
   let wrap=root.nextElementSibling;
   if(!wrap?.classList.contains('shelf-more-wrap')){wrap=document.createElement('div');wrap.className='shelf-more-wrap';root.after(wrap);}
   let btn=wrap.querySelector('button');
