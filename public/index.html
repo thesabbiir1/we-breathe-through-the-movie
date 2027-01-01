@@ -1662,6 +1662,86 @@ document.addEventListener('submit',e=>{const form=e.target.closest('.diary-edit'
 window.addEventListener('storage',e=>{if(['wbm_watchlist','wbm_watched','wbm_diary'].includes(e.key))window.render()});window.render()})();
 </script>
 
+
+<style id="cineverse-movie-detail-light-mode-conflict-fix">
+/* Movie detail is always presented in Cineverse's intended dark reading theme.
+   This prevents light-mode variables from producing a white canvas with pale text. */
+#modal,
+#modal.show,
+#modal .box,
+body.light-mode #modal,
+body.light-mode #modal.show,
+body.light-mode #modal .box {
+  --bg:#000000 !important;
+  --panel:#0b0b0b !important;
+  --text:#eeeae2 !important;
+  --muted:#aaa69e !important;
+  --line:#302d28 !important;
+  background:#000000 !important;
+  background-color:#000000 !important;
+  color:#eeeae2 !important;
+}
+#modal .detail,
+#modal .detail *,
+body.light-mode #modal .detail,
+body.light-mode #modal .detail * {
+  text-shadow:none !important;
+}
+#modal .detail h1,
+#modal .detail h2,
+#modal .detail h3,
+#modal .detail h4,
+#modal .detail strong,
+body.light-mode #modal .detail h1,
+body.light-mode #modal .detail h2,
+body.light-mode #modal .detail h3,
+body.light-mode #modal .detail h4 {
+  color:#f2eee6 !important;
+  opacity:1 !important;
+}
+#modal .detail p,
+#modal .detail li,
+#modal .detail .meta,
+#modal .detail small,
+body.light-mode #modal .detail p,
+body.light-mode #modal .detail li,
+body.light-mode #modal .detail .meta,
+body.light-mode #modal .detail small {
+  color:#c2beb6 !important;
+  opacity:1 !important;
+}
+#modal .detail .eyebrow,
+#modal .detail .vision-section-title,
+body.light-mode #modal .detail .eyebrow,
+body.light-mode #modal .detail .vision-section-title {
+  color:#d6b77e !important;
+  opacity:1 !important;
+}
+#modal .detail a,
+body.light-mode #modal .detail a {
+  color:#d6b77e !important;
+  opacity:1 !important;
+}
+#modal .detail input,
+#modal .detail textarea,
+body.light-mode #modal .detail input,
+body.light-mode #modal .detail textarea {
+  background:#101010 !important;
+  color:#f2eee6 !important;
+  border-color:#45413a !important;
+}
+#modal .detail input::placeholder,
+#modal .detail textarea::placeholder {
+  color:#99948a !important;
+  opacity:1 !important;
+}
+#modal .detail .rating-platforms > div,
+body.light-mode #modal .detail .rating-platforms > div {
+  background:#0d0d0d !important;
+  color:#f2eee6 !important;
+  border-color:#39342b !important;
+}
+</style>
 </body></html>
 <style id="cineverse-search-results-contrast-fix">
 /* Keep search suggestions crisp and readable on the pure-black interface. */
