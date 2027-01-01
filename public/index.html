@@ -688,7 +688,27 @@ async function loadAnnual(){const year=new Date().getFullYear();document.getElem
 let searchTimer=null,searchRequest=0;
 function hideSearchResults(){const box=document.getElementById('searchResults');box.hidden=true;box.innerHTML=''}
 function showSearchStatus(message){const box=document.getElementById('searchResults');box.innerHTML='<div class="search-status">'+esc(message)+'</div>';box.hidden=false}
-function renderSearchResults(items){const box=document.getElementById('searchResults');if(!items.length){showSearchStatus('No matching titles found.');return}cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};box.innerHTML=items.map(m=>{const title=m.title||m.name||'Untitled';const date=m.release_date||m.first_air_date||'';const media=m.media_type||'movie';const query=encodeURIComponent((title+' '+(date?date.slice(0,4):'')).trim());const image=m.poster_path?'<img src="'+IMG+m.poster_path+'" alt="" loading="lazy">':'<div style="width:42px;height:62px;background:#242424;flex:none;border-radius:5px"></div>';return '<div class="search-result">'+image+'<span style="min-width:0;flex:1"><button type="button" class="sr-title" data-id="'+m.id+'" data-type="'+media+'" style="display:block;background:none;border:0;padding:0;color:var(--text);text-align:left;cursor:pointer">'+esc(title)+'</button><span class="sr-meta">'+(media==='tv'?'TV Show':'Movie')+' · '+(date?date.slice(0,4):'Year unknown')+' · ★ '+(m.vote_average?m.vote_average.toFixed(1):'—')+'</span><span class="subtitle-links"><a target="_blank" rel="noopener noreferrer" href="https://www.opensubtitles.com/en/search/subtitles?query='+query+'">OpenSubtitles</a><a target="_blank" rel="noopener noreferrer" href="https://www.opensubtitles.com/en/search/subtitles?query='+query+'&languages=ben">Bangla Subtitles</a></span></span></div>'}).join('');box.hidden=false;box.querySelectorAll('.sr-title').forEach(btn=>btn.addEventListener('click',()=>{hideSearchResults();window.detail(btn.dataset.id,btn.dataset.type)}))}
+function renderSearchResults(items){const box=document.getElementById('searchResults');if(!items.length){showSearchStatus('No matching titles found.');return}cache={...cache,...Object.fromEntries(items.map(x=>[x.id,x]))};box.innerHTML=items.map(m=>{const title=m.title||m.name||'Untitled';const date=m.release_date||m.first_air_date||'';const media=m.media_type||'movie';const query=encodeURIComponent((title+' '+(date?date.slice(0,4):'')).trim());const image=m.poster_path?'<img src="'+IMG+m.poster_path+'" alt="" loading="lazy">':'<div style="width:42px;height:62px;background:#242424;flex:none;border-radius:5px"></div>';return '<div class="search-result">'+image+'<span style="min-width:0;flex:1"><button type="button" class="sr-title" data-id="'+m.id+'" data-type="'+media+'" style="display:block;background:none;border:0;padding:0;color:var(--text);text-align:left;cursor:pointer">'+esc(title)+'</button><span class="sr-meta">'+(media==='tv'?'TV Show':'Movie')+' · '+(date?date.slice(0,4):'Year unknown')+' · ★ '+(m.vote_average?m.vote_average.toFixed(1):'—')+'</span><span class="subtitle-links"><a target="_blank" rel="noopener noreferrer" href="https://www.opensubtitles.com/en/search/subtitles?query='+query+'">OpenSubtitles</a><a target="_blank" rel="noopener noreferrer" href="https://www.opensubtitles.com/en/search/subtitles?query='+query+'&languages=ben">Bangla Subtitles</a></span></span></div>'}).join('');box.hidden=false;
+ box.onclick=async event=>{
+  const target=event.target;
+  if(target.closest('.subtitle-links a'))return;
+  const row=target.closest('.search-result');
+  if(!row)return;
+  const btn=row.querySelector('.sr-title[data-id][data-type]');
+  if(!btn)return;
+  event.preventDefault();event.stopPropagation();
+  const id=btn.dataset.id,media=btn.dataset.type||'movie';
+  hideSearchResults();
+  try{
+   if(typeof window.detail!=='function')throw new Error('Movie preview is temporarily unavailable.');
+   await window.detail(id,media);
+   const modal=document.getElementById('modal');
+   if(modal&&!modal.classList.contains('show'))modal.classList.add('show');
+  }catch(error){
+   showSearchStatus(error?.message||'Could not open this title. Please try again.');
+  }
+ };
+}
 async function liveSearch(){const q=document.getElementById('q').value.trim();const request=++searchRequest;if(!q){hideSearchResults();return}if(q.length<2){showSearchStatus('Type at least 2 characters…');return}showSearchStatus('Searching…');try{const d=await api('/api/search?q='+encodeURIComponent(q));if(request!==searchRequest)return;renderSearchResults(d.results||[])}catch(e){if(request===searchRequest)showSearchStatus(e.message||'Search unavailable.')}}
 async function search(){const q=document.getElementById('q').value.trim();if(!q)return;clearTimeout(searchTimer);await liveSearch()}
 
@@ -1641,3 +1661,13 @@ window.addEventListener('storage',e=>{if(['wbm_watchlist','wbm_watched','wbm_dia
 </script>
 
 </body></html>
+<style id="cineverse-search-results-contrast-fix">
+/* Keep search suggestions crisp and readable on the pure-black interface. */
+.search-results{background:#090909!important;color:#f5f5f5!important;border-color:#343434!important}
+.search-result{background:#090909!important;color:#f5f5f5!important;border-color:#292929!important}
+.search-result:hover,.search-result:focus-within{background:#171717!important}
+.search-result .sr-title,.search-result button.sr-title,
+.search-result .sr-title:visited{color:#f2f2f2!important;opacity:1!important}
+.search-result .sr-title:hover,.search-result .sr-title:focus-visible{color:#e2c48f!important;outline:none}
+.search-result .sr-meta{color:#aaa!important}
+</style>
