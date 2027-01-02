@@ -898,7 +898,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
     ctx.fillStyle=gold;ctx.font='600 19px Arial';ctx.fillText('MY RATING',pad,y+18);
     ctx.fillStyle=paper;ctx.font='600 58px Georgia';ctx.fillText(String(rating)==='—'?'NOT RATED':String(rating)+'/10',pad,y+88);
     ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='17px Arial';ctx.fillText('THE CINEMA COSMOS  ·  PERSONAL REVIEW',right,y+78);
-    ctx.strokeStyle=rule;ctx.beginPath();ctx.moveTo(pad,y+128);ctx.lineTo(right,y+128);ctx.stroke();
+    ctx.strokeStyle=ruleColor;ctx.beginPath();ctx.moveTo(pad,y+128);ctx.lineTo(right,y+128);ctx.stroke();
     return await new Promise(resolve=>canvas.toBlob(blob=>blob?resolve(blob):null,'image/png'));
    }
    $('savePoster').onclick=async()=>{try{
@@ -1976,5 +1976,5 @@ body.light-mode #modal .detail .rating-platforms > div {
 
 
 <style id="cosmos-editorial-review-poster">
-.cosmos-poster-preview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.cosmos-poster-preview-panel{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#080808;border:1px solid #3a3328;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}.cosmos-poster-preview-panel>.eyebrow{align-self:flex-start}.cosmos-poster-preview-image{display:block;width:min(100%,420px);height:auto;border:1px solid #39332a;box-shadow:0 18px 60px #000}.cosmos-poster-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#111;color:#fff;font-size:23px;cursor:pointer}.cosmos-poster-download{width:min(100%,420px);border-radius:2px!important}.cosmos-poster-preview-panel .eyebrow{margin:4px 44px 2px 0}@media(max-width:520px){.cosmos-poster-preview{padding:8px}.cosmos-poster-preview-panel{padding:13px;max-height:98vh}}
+.cosmos-poster-preview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.cosmos-poster-preview-panel{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#080808;border:1px solid #3a3328;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}.cosmos-poster-preview-panel>.eyebrow{align-self:flex-start}.cosmos-poster-preview-image{display:block;width:min(100%,420px);height:auto;border:1px solid #39332a;border-radius:12px;box-shadow:0 18px 60px #000}.cosmos-poster-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#111;color:#fff;font-size:23px;cursor:pointer}.cosmos-poster-download{width:min(100%,420px);border-radius:2px!important}.cosmos-poster-preview-panel .eyebrow{margin:4px 44px 2px 0}@media(max-width:520px){.cosmos-poster-preview{padding:8px}.cosmos-poster-preview-panel{padding:13px;max-height:98vh}}
 </style>
