@@ -825,7 +825,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    if(originalRating)originalRating.step='0.1';
    const existing=read('diary').find(x=>String(x.id)===String(id));
    detailColumn.querySelectorAll('.detail-actions').forEach(node=>node.remove());const actions=document.createElement('div');actions.className='detail-actions';
-   actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="sharePoster" type="button">SHARE POSTER + RATING</button><button class="btn" id="savePoster" type="button">SAVE POSTER</button>';
+   actions.innerHTML='<button class="btn heart-btn" id="heartReact" type="button">'+(existing?.hearted?'♥ LOVED':'♡ LOVE THIS FILM')+'</button><button class="btn" id="savePoster" type="button">PREVIEW & SAVE POSTER</button>';
    const toggle=detailColumn.querySelector('#toggle'); if(toggle)toggle.parentNode.insertBefore(actions,toggle);
    const watchButton=detailColumn.querySelector('#toggle');
    if(watchButton)watchButton.onclick=()=>{
@@ -842,21 +842,58 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
 
    $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
    const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
-   async function makeShare(){
-    if(!posterUrl)throw new Error('Poster unavailable');
-    const img=new Image();img.crossOrigin='anonymous';img.src=posterUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load poster image'))});
-    const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#050505';ctx.fillRect(0,0,900,1200);
-    const scale=Math.min(650/img.width,850/img.height);const w=img.width*scale,h=img.height*scale;
-    ctx.drawImage(img,125,55,w,h);
+   const loadPosterImage=src=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Could not load a movie image'));image.src=src});
+   const wrapPosterText=(ctx,text,x,y,maxWidth,lineHeight,maxLines=99)=>{const words=String(text||'').split(/\\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length>=maxLines)break}else line=test}if(line&&lines.length<maxLines)lines.push(line);if(lines.length===maxLines&&words.join(' ').length>lines.join(' ').length)lines[lines.length-1]=lines[lines.length-1].replace(/[.,;:]?$/,'…');lines.forEach((item,index)=>ctx.fillText(item,x,y+index*lineHeight));return y+lines.length*lineHeight};
+   async function makeEditorialPoster(){
+    if(!movie)throw new Error('Movie details are not available yet.');
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1800;const ctx=canvas.getContext('2d');
+    const W=canvas.width,H=canvas.height;
+    ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+    const backdrop=movie.backdrop_path?'https://image.tmdb.org/t/p/w1280'+movie.backdrop_path:null;
+    const poster=movie.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
+    let hero=null,posterImage=null;
+    try{if(backdrop)hero=await loadPosterImage(backdrop)}catch{}
+    try{if(poster)posterImage=await loadPosterImage(poster)}catch{}
+    if(hero){const scale=Math.max(W/hero.width,620/hero.height),w=hero.width*scale,h=hero.height*scale;ctx.save();ctx.beginPath();ctx.rect(0,0,W,620);ctx.clip();ctx.drawImage(hero,(W-w)/2,(620-h)/2,w,h);ctx.restore();const grad=ctx.createLinearGradient(0,0,0,650);grad.addColorStop(0,'rgba(0,0,0,.25)');grad.addColorStop(.55,'rgba(0,0,0,.35)');grad.addColorStop(1,'#050505');ctx.fillStyle=grad;ctx.fillRect(0,0,W,650)}
+    else if(posterImage){const scale=Math.max(W/posterImage.width,620/posterImage.height),w=posterImage.width*scale,h=posterImage.height*scale;ctx.save();ctx.beginPath();ctx.rect(0,0,W,620);ctx.clip();ctx.globalAlpha=.55;ctx.drawImage(posterImage,(W-w)/2,(620-h)/2,w,h);ctx.restore();ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(0,0,W,620)}
+    ctx.fillStyle='#e5c995';ctx.font='600 22px Arial';ctx.textAlign='left';ctx.fillText('THE CINEMA COSMOS',72,74);
+    ctx.fillStyle='#f5f1e8';ctx.font='italic 19px Georgia';ctx.textAlign='right';ctx.fillText('A PERSONAL FILM JOURNAL',1128,74);
+    ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='600 76px Georgia';
+    const titleLines=[];let current='';for(const word of String(title).split(/\\s+/)){const test=current?current+' '+word:word;if(ctx.measureText(test).width>1040&&current){titleLines.push(current);current=word}else current=test}if(current)titleLines.push(current);
+    let titleY=430;titleLines.slice(0,2).forEach((line,i)=>ctx.fillText(line,72,titleY+i*88));
+    const year=(movie.release_date||movie.first_air_date||'').slice(0,4);
+    const genres=(movie.genres||[]).map(g=>g.name).slice(0,3).join('  ·  ');
+    const runtime=movie.runtime?movie.runtime+' MIN':'';
+    ctx.font='500 20px Arial';ctx.fillStyle='#e0d5c1';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,95),74,titleY+titleLines.slice(0,2).length*88+28);
+    let y=700;
+    ctx.strokeStyle='#514633';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,y);ctx.lineTo(1128,y);ctx.stroke();y+=54;
+    ctx.textAlign='left';ctx.fillStyle='#d6b77e';ctx.font='600 20px Arial';ctx.fillText('SYNOPSIS',72,y);y+=38;
+    ctx.fillStyle='#e7e2d9';ctx.font='25px Georgia';y=wrapPosterText(ctx,movie.overview||'Synopsis unavailable.',72,y,1050,34,4)+34;
+    const stills=(movie.images?.backdrops||[]).filter(x=>x.file_path).slice(0,3);
+    if(stills.length){ctx.fillStyle='#d6b77e';ctx.font='600 20px Arial';ctx.fillText('CINEMATIC HIGHLIGHTS',72,y);y+=24;const top=y+12,gap=14,cellW=(1056-gap*(stills.length-1))/stills.length,cellH=cellW*.56;for(let i=0;i<stills.length;i++){try{const im=await loadPosterImage('https://image.tmdb.org/t/p/w780'+stills[i].file_path);const x=72+i*(cellW+gap),scale=Math.max(cellW/im.width,cellH/im.height),w=im.width*scale,h=im.height*scale;ctx.save();ctx.beginPath();ctx.rect(x,top,cellW,cellH);ctx.clip();ctx.drawImage(im,x+(cellW-w)/2,top+(cellH-h)/2,w,h);ctx.restore()}catch{}}y=top+cellH+42}
+    ctx.strokeStyle='#514633';ctx.beginPath();ctx.moveTo(72,y);ctx.lineTo(1128,y);ctx.stroke();y+=48;
+    ctx.fillStyle='#d6b77e';ctx.font='600 20px Arial';ctx.fillText('PERSONAL REVIEW',72,y);y+=42;
+    const review=$('note')?.value?.trim()||existing?.note?.trim()||'No personal review added yet.';
+    ctx.fillStyle='#eee9df';ctx.font='24px Georgia';y=wrapPosterText(ctx,review,72,y,1050,34,8)+30;
     const rating=$('rating')?.value||existing?.rating||'—';
-    ctx.fillStyle='#d5b77e';ctx.textAlign='center';ctx.font='600 34px Arial';ctx.fillText(title.slice(0,42),450,1000);
-    ctx.fillStyle='#fff';ctx.font='28px Arial';ctx.fillText('MY RATING  '+rating+'/10',450,1055);
-    ctx.fillStyle='#999';ctx.font='18px Arial';ctx.fillText('CINEVERSE',450,1135);
-    return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    const ratingY=Math.min(Math.max(y+8,1510),1660);
+    ctx.fillStyle='#d6b77e';ctx.font='600 20px Arial';ctx.fillText('MY RATING',72,ratingY);
+    ctx.fillStyle='#fff';ctx.font='600 54px Georgia';ctx.fillText(String(rating)==='—'?'NOT RATED':String(rating)+'/10',72,ratingY+65);
+    ctx.textAlign='right';ctx.fillStyle='#aaa39a';ctx.font='17px Arial';ctx.fillText('THE CINEMA COSMOS  ·  PERSONAL REVIEW',1128,1730);
+    ctx.textAlign='left';ctx.strokeStyle='#514633';ctx.beginPath();ctx.moveTo(72,1760);ctx.lineTo(1128,1760);ctx.stroke();
+    return await new Promise(resolve=>canvas.toBlob(blob=>blob?resolve(blob):null,'image/png'));
    }
-   $('savePoster').onclick=async()=>{try{const blob=await makeShare();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
-   $('sharePoster').onclick=async()=>{try{const blob=await makeShare();const file=new File([blob],'cineverse-'+id+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({title,files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cineverse-'+id+'.png';a.click();alert('Poster saved. You can now attach it in Instagram or WhatsApp.')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
+   $('savePoster').onclick=async()=>{try{
+    const blob=await makeEditorialPoster();if(!blob)throw new Error('Could not create the poster image.');
+    const url=URL.createObjectURL(blob),preview=document.createElement('div');preview.className='cosmos-poster-preview';
+    preview.innerHTML='<div class="cosmos-poster-preview-panel"><button type="button" class="cosmos-poster-close" aria-label="Close">×</button><div class="eyebrow">POSTER PREVIEW</div><img class="cosmos-poster-preview-image" alt="Your movie review poster preview"><button type="button" class="btn cosmos-poster-download">DOWNLOAD POSTER</button></div>';
+    preview.querySelector('img').src=url;document.body.appendChild(preview);
+    const cleanup=()=>{URL.revokeObjectURL(url);preview.remove()};
+    preview.querySelector('.cosmos-poster-close').onclick=cleanup;
+    preview.addEventListener('click',e=>{if(e.target===preview)cleanup()});
+    preview.querySelector('.cosmos-poster-download').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='the-cinema-cosmos-'+String(title).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-review.png';a.click()};
+   }catch(e){alert(e.message||'Poster could not be created.')}};
+
    // Trailer and scene-still gallery removed because TMDb metadata cannot guarantee official studio sources.
    // Put the detail page's navigation controls at the top.
    const close=$('close');if(close){close.textContent='← BACK';close.onclick=()=>modal.classList.remove('show')}
@@ -1919,3 +1956,7 @@ body.light-mode #modal .detail .rating-platforms > div {
 }
 </style>
 
+
+<style id="cosmos-editorial-review-poster">
+.cosmos-poster-preview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.cosmos-poster-preview-panel{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#080808;border:1px solid #3a3328;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}.cosmos-poster-preview-panel>.eyebrow{align-self:flex-start}.cosmos-poster-preview-image{display:block;width:min(100%,420px);height:auto;border:1px solid #39332a;box-shadow:0 18px 60px #000}.cosmos-poster-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#111;color:#fff;font-size:23px;cursor:pointer}.cosmos-poster-download{width:min(100%,420px);border-radius:2px!important}.cosmos-poster-preview-panel .eyebrow{margin:4px 44px 2px 0}@media(max-width:520px){.cosmos-poster-preview{padding:8px}.cosmos-poster-preview-panel{padding:13px;max-height:98vh}}
+</style>
