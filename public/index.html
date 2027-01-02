@@ -843,51 +843,62 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    $('heartReact').onclick=()=>{const a=read('diary');let item=a.find(x=>String(x.id)===String(id));if(!item){item={id:Number(id),title,year:(movie?.release_date||movie?.first_air_date||'').slice(0,4),rating:null,note:'',date:today()};a.unshift(item)}item.hearted=!item.hearted;write('diary',a);$('heartReact').textContent=item.hearted?'♥ LOVED':'♡ LOVE THIS FILM'};
    const posterUrl=movie?.poster_path?'https://image.tmdb.org/t/p/w780'+movie.poster_path:null;
    const loadPosterImage=src=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Could not load a movie image'));image.src=src});
-   const wrapPosterText=(ctx,text,x,y,maxWidth,lineHeight,maxLines=99)=>{const words=String(text||'').trim().split(/\\s+/).filter(Boolean);const lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word;if(lines.length>=maxLines)break}else line=candidate}if(line&&lines.length<maxLines)lines.push(line);if(lines.length===maxLines&&words.join(' ').length>lines.join(' ').length)lines[lines.length-1]=lines[lines.length-1].replace(/[.,;:]?$/,'…');lines.forEach((value,index)=>ctx.fillText(value,x,y+index*lineHeight));return {nextY:y+lines.length*lineHeight,lineCount:lines.length}};
-   const roundedRect=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
+   // Keep the original editorial poster layout. Only the text flow and image corners are refined.
+   const posterRoundedRect=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
+   const posterLines=(ctx,text,maxWidth)=>{const words=String(text||'').trim().split(/\s+/).filter(Boolean);const lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines};
    async function makeEditorialPoster(){
     if(!movie)throw new Error('Movie details are not available yet.');
-    const W=1200,H=2100,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
-    const ink='#070808',paper='#f2eee6',muted='#b8b2a6',gold='#c9ad79',rule='rgba(201,173,121,.34)';
-    ctx.fillStyle=ink;ctx.fillRect(0,0,W,H);
+    const W=1200,heroH=620,pad=76,right=W-pad,textWidth=right-pad;
+    const canvas=document.createElement('canvas'),measure=canvas.getContext('2d');
+    const titleFont='600 76px Georgia',bodyFont='26px Georgia',bodyLine=39;
+    measure.font=titleFont;const titleLines=posterLines(measure,title,1048);
+    measure.font=bodyFont;
+    const synopsisText=movie.overview||'Synopsis unavailable.';
+    const reviewText=$('note')?.value?.trim()||existing?.note?.trim()||'No personal review added yet.';
+    const synopsisLines=posterLines(measure,synopsisText,textWidth);
+    const reviewLines=posterLines(measure,reviewText,textWidth);
+    // Height is content-driven, so neither synopsis nor personal review gets clipped.
+    const titleCount=Math.min(titleLines.length,2);
+    const synopsisBlock=42+34+synopsisLines.length*bodyLine+42;
+    const reviewBlock=42+34+reviewLines.length*bodyLine+42;
+    const ratingBlock=170;
+    const H=Math.max(1500,heroH+54+titleCount*88+65+synopsisBlock+reviewBlock+ratingBlock+80);
+    canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
+    const ink='#050505',paper='#f3efe7',gold='#d0b47e',muted='#aaa39a',ruleColor='rgba(208,180,126,.34)';
+    // Transparent pixels outside the rounded poster silhouette keep the saved PNG corners rounded.
+    posterRoundedRect(ctx,0,0,W,H,22);ctx.fillStyle=ink;ctx.fill();
     const backdrop=movie.backdrop_path?'https://image.tmdb.org/t/p/original'+movie.backdrop_path:null;
     let hero=null;try{if(backdrop)hero=await loadPosterImage(backdrop)}catch{}
-    if(hero){const heroH=590,scale=Math.max(W/hero.width,heroH/hero.height),w=hero.width*scale,h=hero.height*scale;ctx.save();ctx.beginPath();ctx.rect(0,0,W,heroH);ctx.clip();ctx.drawImage(hero,(W-w)/2,(heroH-h)/2,w,h);ctx.restore();const shade=ctx.createLinearGradient(0,0,0,heroH+80);shade.addColorStop(0,'rgba(0,0,0,.38)');shade.addColorStop(.45,'rgba(0,0,0,.08)');shade.addColorStop(1,ink);ctx.fillStyle=shade;ctx.fillRect(0,0,W,heroH+80)}
-    else{ctx.fillStyle='#141512';ctx.fillRect(0,0,W,590)}
-    const pad=76,right=W-pad;
-    ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 19px Arial';ctx.fillText('THE CINEMA COSMOS',pad,66);
-    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.84)';ctx.font='italic 18px Georgia';ctx.fillText('A PERSONAL FILM JOURNAL',right,66);
-    ctx.textAlign='left';ctx.fillStyle=paper;ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=18;ctx.font='600 76px Georgia';
-    const titleLines=[];let titleLine='';for(const word of String(title).split(/\\s+/)){const candidate=titleLine?titleLine+' '+word:word;if(ctx.measureText(candidate).width>1035&&titleLine){titleLines.push(titleLine);titleLine=word}else titleLine=candidate}if(titleLine)titleLines.push(titleLine);
-    const shownTitle=titleLines.slice(0,2);let titleY=420;shownTitle.forEach((line,index)=>ctx.fillText(line,pad,titleY+index*88));ctx.shadowBlur=0;
-    const year=(movie.release_date||movie.first_air_date||'').slice(0,4),genres=(movie.genres||[]).map(g=>g.name).slice(0,3).join('  ·  '),runtime=movie.runtime?movie.runtime+' MIN':'';
-    ctx.font='500 19px Arial';ctx.fillStyle='#e3d9c7';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,105),pad,titleY+shownTitle.length*88+28);
-    let y=650;
-    const drawRule=()=>{ctx.strokeStyle=rule;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();y+=42};
-    const sectionLabel=(label)=>{ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 18px Arial';ctx.fillText(label.toUpperCase(),pad,y);y+=36};
-    drawRule();sectionLabel('Synopsis');
-    ctx.fillStyle=paper;ctx.font='25px Georgia';const synopsis=wrapPosterText(ctx,movie.overview||'Synopsis unavailable.',pad,y,1048,36,5);y=synopsis.nextY+40;
-    // TMDb gallery backdrops are used as film stills where available; they are not AI-generated images.
-    let stills=(movie.images?.backdrops||[]).filter(item=>item.file_path&&Number(item.width||0)>=900&&Number(item.height||0)>=450);
-    stills.sort((a,b)=>(Number(b.vote_average||0)-Number(a.vote_average||0))||(Number(b.width||0)-Number(a.width||0)));
-    stills=stills.slice(0,4);
-    if(stills.length){
-      drawRule();sectionLabel('Selected Film Stills');
-      const gap=14,cellW=(1048-gap*(stills.length-1))/stills.length,cellH=cellW*.61,top=y;
-      for(let index=0;index<stills.length;index++){const still=stills[index],x=pad+index*(cellW+gap);try{const image=await loadPosterImage('https://image.tmdb.org/t/p/w780'+still.file_path);const scale=Math.max(cellW/image.width,cellH/image.height),w=image.width*scale,h=image.height*scale;ctx.save();roundedRect(ctx,x,top,cellW,cellH,8);ctx.clip();ctx.drawImage(image,x+(cellW-w)/2,top+(cellH-h)/2,w,h);ctx.restore();ctx.strokeStyle='rgba(255,255,255,.16)';roundedRect(ctx,x,top,cellW,cellH,8);ctx.stroke()}catch{}}
-      y=top+cellH+46;
-    }
-    drawRule();sectionLabel('Personal Review');
-    const review=$('note')?.value?.trim()||existing?.note?.trim()||'No personal review added yet.';
-    ctx.fillStyle=paper;ctx.font='25px Georgia';
-    const reviewLines=wrapPosterText(ctx,review,pad,y,1048,37,12);y=reviewLines.nextY+38;
+    if(hero){
+      const scale=Math.max((W-36)/hero.width,(heroH-36)/hero.height),w=hero.width*scale,h=hero.height*scale;
+      ctx.save();posterRoundedRect(ctx,18,18,W-36,heroH-18,18);ctx.clip();
+      ctx.drawImage(hero,(W-w)/2,(heroH-h)/2,w,h);
+      const shade=ctx.createLinearGradient(0,0,0,heroH);shade.addColorStop(0,'rgba(0,0,0,.38)');shade.addColorStop(.55,'rgba(0,0,0,.16)');shade.addColorStop(1,ink);
+      ctx.fillStyle=shade;ctx.fillRect(0,0,W,heroH);ctx.restore();
+    }else{ctx.fillStyle='#151512';posterRoundedRect(ctx,18,18,W-36,heroH-18,18);ctx.fill()}
+    ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText('THE CINEMA COSMOS',pad,70);
+    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='italic 19px Georgia';ctx.fillText('A PERSONAL FILM JOURNAL',right,70);
+    ctx.textAlign='left';ctx.fillStyle=paper;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=16;ctx.font=titleFont;
+    let y=430;titleLines.slice(0,2).forEach((line,index)=>ctx.fillText(line,pad,y+index*88));ctx.shadowBlur=0;
+    const year=(movie.release_date||movie.first_air_date||'').slice(0,4);
+    const genres=(movie.genres||[]).map(g=>g.name).slice(0,3).join('  ·  ');
+    const runtime=movie.runtime?movie.runtime+' MIN':'';
+    ctx.fillStyle='#e4dac8';ctx.font='500 20px Arial';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,105),pad,y+titleCount*88+28);
+    y=heroH+58;
+    const drawRule=()=>{ctx.strokeStyle=ruleColor;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();y+=42};
+    const label=value=>{ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText(value.toUpperCase(),pad,y);y+=42};
+    // Synopsis: render every measured line instead of truncating after an arbitrary line count.
+    drawRule();label('Synopsis');ctx.fillStyle=paper;ctx.font=bodyFont;
+    synopsisLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=synopsisLines.length*bodyLine+42;
+    // Cinematic Highlights intentionally removed; the Personal Review follows Synopsis directly.
+    drawRule();label('Personal Review');ctx.fillStyle=paper;ctx.font=bodyFont;
+    reviewLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=reviewLines.length*bodyLine+42;
     drawRule();
     const rating=$('rating')?.value||existing?.rating||'—';
-    const ratingTop=y+3;
-    ctx.fillStyle=gold;ctx.font='600 17px Arial';ctx.fillText('MY RATING',pad,ratingTop+20);
-    ctx.fillStyle=paper;ctx.font='600 56px Georgia';ctx.fillText(String(rating)==='—'?'NOT RATED':String(rating)+'/10',pad,ratingTop+88);
-    ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='16px Arial';ctx.fillText('THE CINEMA COSMOS  ·  PERSONAL REVIEW',right,ratingTop+76);
-    ctx.strokeStyle=rule;ctx.beginPath();ctx.moveTo(pad,ratingTop+122);ctx.lineTo(right,ratingTop+122);ctx.stroke();
+    ctx.fillStyle=gold;ctx.font='600 19px Arial';ctx.fillText('MY RATING',pad,y+18);
+    ctx.fillStyle=paper;ctx.font='600 58px Georgia';ctx.fillText(String(rating)==='—'?'NOT RATED':String(rating)+'/10',pad,y+88);
+    ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='17px Arial';ctx.fillText('THE CINEMA COSMOS  ·  PERSONAL REVIEW',right,y+78);
+    ctx.strokeStyle=ruleColor;ctx.beginPath();ctx.moveTo(pad,y+128);ctx.lineTo(right,y+128);ctx.stroke();
     return await new Promise(resolve=>canvas.toBlob(blob=>blob?resolve(blob):null,'image/png'));
    }
    $('savePoster').onclick=async()=>{try{
@@ -1965,5 +1976,5 @@ body.light-mode #modal .detail .rating-platforms > div {
 
 
 <style id="cosmos-editorial-review-poster">
-.cosmos-poster-preview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.cosmos-poster-preview-panel{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#080808;border:1px solid #3a3328;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}.cosmos-poster-preview-panel>.eyebrow{align-self:flex-start}.cosmos-poster-preview-image{display:block;width:min(100%,420px);height:auto;border:1px solid #39332a;box-shadow:0 18px 60px #000}.cosmos-poster-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#111;color:#fff;font-size:23px;cursor:pointer}.cosmos-poster-download{width:min(100%,420px);border-radius:2px!important}.cosmos-poster-preview-panel .eyebrow{margin:4px 44px 2px 0}@media(max-width:520px){.cosmos-poster-preview{padding:8px}.cosmos-poster-preview-panel{padding:13px;max-height:98vh}}
+.cosmos-poster-preview{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.cosmos-poster-preview-panel{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#080808;border:1px solid #3a3328;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}.cosmos-poster-preview-panel>.eyebrow{align-self:flex-start}.cosmos-poster-preview-image{display:block;width:min(100%,420px);height:auto;border:1px solid #39332a;border-radius:12px;box-shadow:0 18px 60px #000}.cosmos-poster-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#111;color:#fff;font-size:23px;cursor:pointer}.cosmos-poster-download{width:min(100%,420px);border-radius:2px!important}.cosmos-poster-preview-panel .eyebrow{margin:4px 44px 2px 0}@media(max-width:520px){.cosmos-poster-preview{padding:8px}.cosmos-poster-preview-panel{padding:13px;max-height:98vh}}
 </style>
