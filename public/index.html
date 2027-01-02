@@ -859,39 +859,43 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
     const reviewLines=posterLines(measure,reviewText,textWidth);
     // Height is content-driven, so neither synopsis nor personal review gets clipped.
     const titleCount=Math.min(titleLines.length,2);
-    const synopsisBlock=42+34+synopsisLines.length*bodyLine+42;
-    const reviewBlock=42+34+reviewLines.length*bodyLine+42;
+    const headingBlock=58;
+    const synopsisBlock=42+headingBlock+synopsisLines.length*bodyLine+42;
+    const reviewBlock=42+headingBlock+reviewLines.length*bodyLine+42;
     const ratingBlock=170;
     const H=Math.max(1500,heroH+54+titleCount*88+65+synopsisBlock+reviewBlock+ratingBlock+80);
     canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
     const ink='#050505',paper='#f3efe7',gold='#d0b47e',muted='#aaa39a',ruleColor='rgba(208,180,126,.34)';
     // Transparent pixels outside the rounded poster silhouette keep the saved PNG corners rounded.
     posterRoundedRect(ctx,0,0,W,H,22);ctx.fillStyle=ink;ctx.fill();
-    const backdrop=movie.backdrop_path?'https://image.tmdb.org/t/p/original'+movie.backdrop_path:null;
-    let hero=null;try{if(backdrop)hero=await loadPosterImage(backdrop)}catch{}
+    // Use the film's theatrical poster artwork at the top of the shareable review poster.
+    const theatricalPoster=posterUrl;
+    let hero=null;try{if(theatricalPoster)hero=await loadPosterImage(theatricalPoster)}catch{}
+    ctx.fillStyle='#101010';posterRoundedRect(ctx,18,18,W-36,heroH-18,18);ctx.fill();
     if(hero){
-      const scale=Math.max((W-36)/hero.width,(heroH-36)/hero.height),w=hero.width*scale,h=hero.height*scale;
-      ctx.save();posterRoundedRect(ctx,18,18,W-36,heroH-18,18);ctx.clip();
-      ctx.drawImage(hero,(W-w)/2,(heroH-h)/2,w,h);
-      const shade=ctx.createLinearGradient(0,0,0,heroH);shade.addColorStop(0,'rgba(0,0,0,.38)');shade.addColorStop(.55,'rgba(0,0,0,.16)');shade.addColorStop(1,ink);
-      ctx.fillStyle=shade;ctx.fillRect(0,0,W,heroH);ctx.restore();
-    }else{ctx.fillStyle='#151512';posterRoundedRect(ctx,18,18,W-36,heroH-18,18);ctx.fill()}
-    ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText('THE CINEMA COSMOS',pad,70);
-    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='italic 19px Georgia';ctx.fillText('A PERSONAL FILM JOURNAL',right,70);
-    ctx.textAlign='left';ctx.fillStyle=paper;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=16;ctx.font=titleFont;
-    let y=430;titleLines.slice(0,2).forEach((line,index)=>ctx.fillText(line,pad,y+index*88));ctx.shadowBlur=0;
+      const maxW=390,maxH=heroH-46,scale=Math.min(maxW/hero.width,maxH/hero.height),w=hero.width*scale,h=hero.height*scale;
+      const x=(W-w)/2,yPoster=28+(maxH-h)/2;
+      ctx.save();posterRoundedRect(ctx,x,yPoster,w,h,14);ctx.clip();ctx.drawImage(hero,x,yPoster,w,h);ctx.restore();
+    }else{
+      ctx.fillStyle='#151512';ctx.textAlign='center';ctx.font='24px Georgia';ctx.fillStyle='#aaa39a';ctx.fillText('MOVIE POSTER UNAVAILABLE',W/2,heroH/2);
+    }
+    // Keep the film title and journal identity directly beneath the theatrical artwork.
+    ctx.textAlign='center';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText('THE CINEMA COSMOS',W/2,heroH+34);
+    ctx.fillStyle=paper;ctx.font=titleFont;
+    let y=heroH+130;titleLines.slice(0,2).forEach((line,index)=>ctx.fillText(line,W/2,y+index*88));
     const year=(movie.release_date||movie.first_air_date||'').slice(0,4);
     const genres=(movie.genres||[]).map(g=>g.name).slice(0,3).join('  ·  ');
     const runtime=movie.runtime?movie.runtime+' MIN':'';
-    ctx.fillStyle='#e4dac8';ctx.font='500 20px Arial';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,105),pad,y+titleCount*88+28);
-    y=heroH+58;
+    ctx.textAlign='center';ctx.fillStyle='#e4dac8';ctx.font='500 20px Arial';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,105),W/2,y+titleCount*88+28);
+    y+=titleCount*88+70;
     const drawRule=()=>{ctx.strokeStyle=ruleColor;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();y+=42};
-    const label=value=>{ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText(value.toUpperCase(),pad,y);y+=42};
+    // Section headings are centered, bold, larger, and use distinct accent colors.
+    const label=(value,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font='700 30px Georgia';ctx.fillText(value,W/2,y+28);y+=58};
     // Synopsis: render every measured line instead of truncating after an arbitrary line count.
-    drawRule();label('Synopsis');ctx.fillStyle=paper;ctx.font=bodyFont;
+    drawRule();label('Synopsis','#d6b77e');ctx.textAlign='left';ctx.fillStyle=paper;ctx.font=bodyFont;
     synopsisLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=synopsisLines.length*bodyLine+42;
     // Cinematic Highlights intentionally removed; the Personal Review follows Synopsis directly.
-    drawRule();label('Personal Review');ctx.fillStyle=paper;ctx.font=bodyFont;
+    drawRule();label('Personal Review','#a9c8dc');ctx.textAlign='left';ctx.fillStyle=paper;ctx.font=bodyFont;
     reviewLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=reviewLines.length*bodyLine+42;
     drawRule();
     const rating=$('rating')?.value||existing?.rating||'—';
