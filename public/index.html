@@ -845,7 +845,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
    const loadPosterImage=src=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Could not load a movie image'));image.src=src});
    // Keep the original editorial poster layout. Only the text flow and image corners are refined.
    const posterRoundedRect=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
-   const posterLines=(ctx,text,maxWidth)=>{const words=String(text||'').trim().split(/\\s+/).filter(Boolean);const lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines};
+   const posterLines=(ctx,text,maxWidth)=>{const words=String(text||'').trim().split(/\s+/).filter(Boolean);const lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines};
    async function makeEditorialPoster(){
     if(!movie)throw new Error('Movie details are not available yet.');
     const W=1200,heroH=620,pad=76,right=W-pad,textWidth=right-pad;
@@ -864,7 +864,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
     const ratingBlock=170;
     const H=Math.max(1500,heroH+54+titleCount*88+65+synopsisBlock+reviewBlock+ratingBlock+80);
     canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
-    const ink='#050505',paper='#f3efe7',gold='#d0b47e',muted='#aaa39a',rule='rgba(208,180,126,.34)';
+    const ink='#050505',paper='#f3efe7',gold='#d0b47e',muted='#aaa39a',ruleColor='rgba(208,180,126,.34)';
     // Transparent pixels outside the rounded poster silhouette keep the saved PNG corners rounded.
     posterRoundedRect(ctx,0,0,W,H,22);ctx.fillStyle=ink;ctx.fill();
     const backdrop=movie.backdrop_path?'https://image.tmdb.org/t/p/original'+movie.backdrop_path:null;
@@ -885,15 +885,15 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
     const runtime=movie.runtime?movie.runtime+' MIN':'';
     ctx.fillStyle='#e4dac8';ctx.font='500 20px Arial';ctx.fillText([year,genres,runtime].filter(Boolean).join('     /     ').toUpperCase().slice(0,105),pad,y+titleCount*88+28);
     y=heroH+58;
-    const rule=()=>{ctx.strokeStyle=rule;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();y+=42};
+    const drawRule=()=>{ctx.strokeStyle=ruleColor;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();y+=42};
     const label=value=>{ctx.textAlign='left';ctx.fillStyle=gold;ctx.font='600 20px Arial';ctx.fillText(value.toUpperCase(),pad,y);y+=42};
     // Synopsis: render every measured line instead of truncating after an arbitrary line count.
-    rule();label('Synopsis');ctx.fillStyle=paper;ctx.font=bodyFont;
+    drawRule();label('Synopsis');ctx.fillStyle=paper;ctx.font=bodyFont;
     synopsisLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=synopsisLines.length*bodyLine+42;
     // Cinematic Highlights intentionally removed; the Personal Review follows Synopsis directly.
-    rule();label('Personal Review');ctx.fillStyle=paper;ctx.font=bodyFont;
+    drawRule();label('Personal Review');ctx.fillStyle=paper;ctx.font=bodyFont;
     reviewLines.forEach((line,index)=>ctx.fillText(line,pad,y+index*bodyLine));y+=reviewLines.length*bodyLine+42;
-    rule();
+    drawRule();
     const rating=$('rating')?.value||existing?.rating||'—';
     ctx.fillStyle=gold;ctx.font='600 19px Arial';ctx.fillText('MY RATING',pad,y+18);
     ctx.fillStyle=paper;ctx.font='600 58px Georgia';ctx.fillText(String(rating)==='—'?'NOT RATED':String(rating)+'/10',pad,y+88);
