@@ -17,7 +17,7 @@ export default async function handler(req, res) {
 
   try {
     const response = await tmdbFetch(`movie/${id}`, {
-      append_to_response: "credits,external_ids,release_dates,images",\n      include_image_language: "en,null",
+      append_to_response: "credits,external_ids,release_dates",
       language: "en-US"
     }, key);
     const data = await response.json();
