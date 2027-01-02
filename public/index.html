@@ -863,7 +863,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))hideS
     const synopsisBlock=42+headingBlock+synopsisLines.length*bodyLine+42;
     const reviewBlock=42+headingBlock+reviewLines.length*bodyLine+42;
     const ratingBlock=170;
-    const H=Math.max(1500,heroH+54+titleCount*88+65+synopsisBlock+reviewBlock+ratingBlock+80);
+    const H=Math.max(1500,heroH+200+titleCount*88+synopsisBlock+reviewBlock+ratingBlock+80);
     canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
     const ink='#050505',paper='#f3efe7',gold='#d0b47e',muted='#aaa39a',ruleColor='rgba(208,180,126,.34)';
     // Transparent pixels outside the rounded poster silhouette keep the saved PNG corners rounded.
