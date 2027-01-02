@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:27px 0 34px;color:#777a74;font:1
 .detail .data-pill{display:inline-flex;border-radius:20px;padding:6px 11px;background:#172019;border:1px solid #36513b;color:#b8d6b9;font-size:11px}
 .detail .data-pill.money{background:#211a10;border-color:#69512c;color:#e5c78d}
 .detail .data-pill.release{background:#111e29;border-color:#36556c;color:#b3d1e4}
-.media-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:15px}
+.media-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:15px} .vision-stills-section{padding:20px 0;border-top:1px solid #303030;margin:22px 0}.vision-stills-note{font-size:11px;color:var(--muted);margin:7px 0 0}.vision-stills-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.vision-still{display:block;overflow:hidden;border-radius:12px;background:#111;aspect-ratio:16/9}.vision-still img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .35s}.vision-still:hover img{transform:scale(1.035)}@media(max-width:650px){.vision-stills-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .media-gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;border:1px solid #333}
 .media-gallery a{position:relative;display:block}
 .media-gallery .play{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;text-shadow:0 2px 12px #000}
@@ -738,6 +738,21 @@ if(detailRoot){
  hero.querySelector('p').textContent=tagline;
  hero.querySelector('.meta').textContent=[release.slice(0,4),genres,'TMDb ★ '+Number(m.vote_average||0).toFixed(1),runtime?runtime+' min':''].filter(Boolean).join('  •  ');
  document.getElementById('content').insertBefore(hero,detailRoot);
+}
+// Restore a landscape-only cinematic still gallery using TMDb backdrops (never portrait posters).
+// TMDb does not label which credited actors appear together in each image, so rank available landscape stills by community votes.
+const stills=(m.images?.backdrops||[])
+ .filter(image=>image.file_path&&Number(image.width)>Number(image.height))
+ .sort((a,b)=>(Number(b.vote_count||0)-Number(a.vote_count||0))||(Number(b.vote_average||0)-Number(a.vote_average||0)))
+ .slice(0,8);
+if(stills.length){
+ const gallery=document.createElement('section');
+ gallery.className='vision-stills-section';
+ gallery.innerHTML='<div class="eyebrow">Cinematic imagery</div><h2 style="font-size:25px">Movie Stills</h2><p class="vision-stills-note">Landscape scene stills from the film</p><div class="media-gallery vision-stills-grid"></div>';
+ const grid=gallery.querySelector('.vision-stills-grid');
+ grid.innerHTML=stills.map((image,index)=>'<a class="vision-still" href="https://image.tmdb.org/t/p/original'+esc(image.file_path)+'" target="_blank" rel="noopener noreferrer" aria-label="Open landscape movie still '+(index+1)+'"><img loading="lazy" src="https://image.tmdb.org/t/p/w780'+esc(image.file_path)+'" alt="'+esc(title)+' — landscape scene still '+(index+1)+'"></a>').join('');
+ const detailColumn=document.querySelector('#content .detail > div:last-child');
+ if(detailColumn)detailColumn.insertBefore(gallery,detailColumn.querySelector('.vision-cast')?.closest('section')||detailColumn.firstChild);
 }
 const cast=(m.credits?.cast||[]).filter(c=>c.profile_path).slice(0,8);
 const castMount=document.getElementById('visionCastMount');
